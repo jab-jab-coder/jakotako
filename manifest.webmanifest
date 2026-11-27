@@ -1,0 +1,18 @@
+{
+  "name": "JakoTako — dziennik samopoczucia",
+  "short_name": "JakoTako",
+  "description": "Ocena samopoczucia i energii trzy razy dziennie, konto energii, leki i wykresy.",
+  "lang": "pl",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#fff3f7",
+  "theme_color": "#e75a8d",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
