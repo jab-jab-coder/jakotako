@@ -26,6 +26,14 @@ const DEFAULT_SETTINGS = {
   defaults: { mode: 'last', v: 5, e: 5 },   // wartości startowe suwaków na Dziś: 'last' | 'five' | 'custom'
 };
 
+// Wersje językowe — wybór wyłącznie w Ustawieniach (settings.lang), bez zgadywania z telefonu. Plan: docs/i18n.md.
+// Lista zawiera tylko języki z gotowymi tekstami; English (UK) i English (US) dojdą razem ze swoimi słownikami.
+// Brak pola albo nieznana wartość → 'pl'.
+const LANGS = [
+  { id: 'pl', label: 'Polski', html: 'pl', hint: 'tydzień od poniedziałku, 24 h' },
+];
+const langOf = () => LANGS.find(l => l.id === settings.lang) || LANGS[0];
+
 /* ---------- utils ---------- */
 const $ = (s, r = document) => r.querySelector(s);
 const pad2 = n => String(n).padStart(2, '0');
@@ -1016,6 +1024,8 @@ function renderSettings() {
       <p class="note" style="text-align:center">Dotknij jednorożca, żeby przejść pierwsze kroki jeszcze raz.</p>
     </div>
 
+    ${langCardHtml()}
+
     ${slotsCardHtml()}
 
     ${medsSettingsHtml()}
@@ -1060,6 +1070,29 @@ function renderSettings() {
     <p class="footer">JakoTako · działa offline</p>
   `;
   settingsCollapsible();
+}
+
+function langCardHtml() {
+  const cur = langOf();
+  return `
+    <div class="card">
+      <h3>Język</h3>
+      <div class="row">
+        <label for="lang">Język i region<small>${esc(cur.hint)}</small></label>
+        <select id="lang" class="sel narrow">${LANGS.map(l => `<option value="${l.id}" ${l.id === cur.id ? 'selected' : ''}>${esc(l.label)}</option>`).join('')}</select>
+      </div>
+    </div>`;
+}
+
+// Zmiana języka zapisuje tylko settings.lang. Nieznana wartość jest ignorowana.
+function setLang(id) {
+  const l = LANGS.find(x => x.id === id);
+  if (!l) return false;
+  settings.lang = l.id;
+  store(KEY_SETTINGS, settings);
+  document.documentElement.lang = l.html;
+  rerender();
+  return true;
 }
 
 // Każda karta Ustawień z nagłówkiem dostaje przycisk zwijania po prawej.
@@ -1521,6 +1554,8 @@ document.addEventListener('change', async ev => {
     if (isHHMM(t.value)) setDayStart(t.value);
   } else if (t.matches('[data-win]')) {
     if (t.value) setWindowBound(t.dataset.win, t.value);
+  } else if (t.id === 'lang') {
+    setLang(t.value);
   } else if (t.id === 'notify') {
     const ok = await setNotifications(t.checked);
     if (!ok) t.checked = false;
@@ -1805,6 +1840,7 @@ if ('serviceWorker' in navigator) {
 }
 navigator.storage?.persist?.().catch(() => {});
 
+document.documentElement.lang = langOf().html;
 energyInit();
 medsInit();
 
