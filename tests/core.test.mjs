@@ -215,6 +215,18 @@ describe('ustawienia (jt.settings.v1)', () => {
     assert.equal('windows' in app.stored(K.settings), false);
   });
 
+  test('język: wybór zapisuje settings.lang, nieznana wartość nic nie zmienia, brak pola → polski', async () => {
+    const app = boot();
+    assert.equal(app.call('langOf').id, 'pl');
+    assert.match(app.call('langCardHtml'), /<option value="pl" selected>Polski<\/option>/);
+    await app.change({ id: 'lang', value: 'pl' });
+    assert.equal(app.stored(K.settings).lang, 'pl');
+    await app.change({ id: 'lang', value: 'xx' });
+    assert.equal(app.stored(K.settings).lang, 'pl');
+    const odd = boot({ storage: { [K.settings]: { lang: 'xx', onboarded: true } } });
+    assert.equal(odd.call('langOf').id, 'pl');
+  });
+
   test('tryb niskiej stymulacji przełącza settings.lowSensory', async () => {
     const app = boot();
     await app.click('calm-toggle');
