@@ -1,5 +1,5 @@
 /* Service worker: tryb offline + przypomnienia (periodic background sync) */
-const VERSION = 'jt-v12';
+const VERSION = 'jt-v13';
 const STATE_CACHE = 'jt-state';
 const SHELL = [
   './',
@@ -16,6 +16,7 @@ const SHELL = [
   './tutorial.js',
   './app.js',
   './manifest.webmanifest',
+  './manifest.en.webmanifest',
   './icons/icon.svg',
   './icons/icon-192.png',
   './icons/icon-512.png',
@@ -83,8 +84,8 @@ async function remind() {
     const tag = `${k}|${slot}`;
     if (m >= due && m < due + 180 && !filled.includes(slot) && !st.notified[tag]) {
       st.notified[tag] = true;
-      await self.registration.showNotification('Jak się czujesz? 💗', {
-        body: `Czas na ocenę: ${(st.labels?.[slot] || slot).toLowerCase()}`,
+      await self.registration.showNotification(st.texts?.title || 'Jak się czujesz? 💗', {   // stan zapisany przed wersjami językowymi nie ma texts
+        body: st.texts?.body?.[slot] || `Czas na ocenę: ${(st.labels?.[slot] || slot).toLowerCase()}`,
         icon: 'icons/icon-192.png',
         badge: 'icons/badge-96.png',
         tag: `jt-mood-${slot}`,

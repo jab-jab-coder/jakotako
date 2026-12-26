@@ -81,7 +81,7 @@ gałąź → commit (testy przed każdym commitem) → push (GitHub Actions „T
 | `tutorial.js` | samouczek „Pierwsze kroki” |
 | `compliments.js`, `compliments.en.js` | słowniki komplementów: polski, angielski (te same klucze `tpl` i kategorii) |
 | `sw.js` | offline (stale-while-revalidate) + przypomnienia (periodic background sync) |
-| `manifest.webmanifest` | instalacja, ikony |
+| `manifest.webmanifest`, `manifest.en.webmanifest` | instalacja, ikony; wersja angielska różni się tylko nazwą, opisem i `lang` |
 | `pobierz.html` | strona instalacji dla znajomych |
 | `icons/` | logo — ośmiornica Tako (`tako.svg`), ikona aplikacji (`icon.svg`, z niej PNG), badge powiadomień, jednorożec (`unicorn.svg`) |
 | `docs/i18n.md` | plan wersji językowych |

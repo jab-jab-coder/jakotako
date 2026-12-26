@@ -69,6 +69,8 @@ function fmtHMShort(s) {                  // osie wykresów: '14:30' | '2:30p'; 
 // data-i18n="klucz" → treść, data-i18n-label="klucz" → aria-label
 function applyStatic() {
   document.documentElement.lang = REGION;
+  // nazwa i opis przy instalacji; id i start_url te same w obu manifestach, więc to nadal jedna aplikacja
+  document.querySelector('link[rel="manifest"]')?.setAttribute('href', LOCALE.lang === 'en' ? 'manifest.en.webmanifest' : 'manifest.webmanifest');
   document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = tr(el.dataset.i18n); });
   document.querySelectorAll('[data-i18n-label]').forEach(el => { el.setAttribute('aria-label', tr(el.dataset.i18nLabel)); });
 }

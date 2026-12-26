@@ -47,6 +47,7 @@ Opcjonalnie: Settings → Branches → reguła dla `main` → *Require status ch
 | `frequency.test.mjs` | kolejność w karcie Energia: skróty i ranking wg liczby dotknięć z 30 dni (kilka dziennie liczy się osobno, wartość bez znaczenia), granice okien, remisy, limit 5 pozycji |
 | `contract.test.mjs` | strażnik zasad danych (opis niżej) |
 | `i18n.test.mjs` | słowniki (komplet, parametry, liczba mnoga, nieużywane klucze), daty/godziny/liczby w regionach, przełączanie regionu, te same zapisane dane w każdym regionie (godziny, północ, zmiana czasu), kod bez polskich tekstów poza słownikiem, stałe id sekcji Ustawień, kolejność skryptów i `SHELL` |
+| `sw.test.mjs` | service worker: powiadomienia w wybranym języku, stary stan bez `texts`, brak powtórek, pliki offline, kasowanie tylko własnych cache |
 | `i18n-snapshot.test.mjs` | strażnik polskiej wersji: teksty i HTML wszystkich scen identyczne z zapisem w `fixtures/snapshot-pl.json` |
 
 Liczbę testów i pokrytych operacji pokazuje każdy przebieg `node tests/pokrycie.mjs` (i podsumowanie w GitHub Actions).

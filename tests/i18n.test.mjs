@@ -84,17 +84,11 @@ describe('słowniki', () => {
 });
 
 describe('kod bez tekstów', () => {
-  // Definicje czekające na swój krok (usuń wpis, gdy tekst trafi do słownika).
-  const LATER = {
-    'app.js': [/`DESCRIPTION:Jak się czujesz.*$/m, /'DESCRIPTION:Jak się czujesz\?'/],
-  };
   // Polskie wartości, które muszą zostać w kodzie: stałe id sekcji zapisane w settings.collapsed.
   const KEEP = /data-sec="[^"]*"/g;
   for (const f of ['app.js', 'energy.js', 'meds.js', 'tutorial.js']) {
     test(`${f}: żadnych polskich tekstów poza słownikiem`, () => {
-      let s = src(f);
-      for (const re of LATER[f] || []) { assert.match(s, re, `LATER: ${re} już niepotrzebne — usuń`); s = s.replace(re, ''); }
-      s = s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '').replace(/\s\/\/ .*$/gm, '').replace(KEEP, '');
+      const s = src(f).replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '').replace(/\s\/\/ .*$/gm, '').replace(KEEP, '');
       const bad = s.split('\n').filter(l => /[ąćęłńóśźżĄĆĘŁŃÓŚŹŻ„”]/.test(l)).map(l => l.trim().slice(0, 120));
       assert.deepEqual(bad, []);
       // tekst między znacznikami HTML wpisany wprost w szablon (także bez polskich liter)
@@ -283,8 +277,6 @@ describe('angielski na każdym ekranie', () => {
   // Teksty, które w danych testowych wpisał „użytkownik”, oraz nazwy własne — nie są tłumaczone.
   const USER = ['Układanie klocków', 'Usunięta czynność', 'Dojazd autem', 'Słuchawki w sklepie', 'Przerwa co godzinę pracy', 'Lek poranny', 'Doraźny',
     'Zakończony', 'po śniadaniu', 'Poranne', 'Lek testowy', 'Pusty', 'Herbata', 'Test', 'tabl.', 'kaps.', 'Polski', 'Nastrój', 'Jacek'];
-  // Sceny czekające na krok 8 (kalendarz, CSV).
-  const LATER = ['pobrane/ics', 'pobrane/csv'];
   const clean = t => USER.reduce((s, u) => s.replaceAll(u, ''), t.replace(/\S+@\S+/g, ''));   // bez adresu e-mail
   const same = new Set(['min', 'JakoTako', 'Medikinet', 'CBI', 'AB', 'CSV', 'mg', 'Status', 'shutdown', 'English', 'UK', 'US']);   // to samo słowo w obu językach
 
@@ -298,9 +290,9 @@ describe('angielski na każdym ekranie', () => {
       assert.deepEqual(Object.keys(en), Object.keys(pl));
       const bad = [];
       for (const [name, html] of Object.entries(en)) {
-        if (LATER.includes(name)) continue;
         const polish = new Set(texts(pl[name]).map(clean));
         for (const raw of texts(html)) {
+          if (name === 'pobrane/ics' && !/^(SUMMARY|DESCRIPTION|PRODID)|\.ics$/.test(raw)) continue;   // składnia kalendarza, nie tekst
           const t = clean(raw), words = t.match(/\p{L}{2,}/gu) || [];
           if (/[ąćęłńóśźżĄĆĘŁŃÓŚŹŻ„]/.test(t)) bad.push(`${name}: ${raw}`);
           else if (words.some(x => !same.has(x)) && polish.has(t)) bad.push(`${name}: jak po polsku: ${raw}`);
@@ -386,5 +378,22 @@ describe('wybór języka na początku samouczka', () => {
     await app.click('tut-lang', { lang: 'xx' });
     assert.deepEqual(app.ls.snapshot(), before);
     assert.equal(app.g('REGION'), 'pl');
+  });
+});
+
+describe('język z linku i manifest', () => {
+  test('nowa osoba z ?lang= zaczyna w tym języku; kto ma dane albo wybrany język, zostaje przy swoim', () => {
+    const a = boot({ search: '?lang=en-GB' });
+    assert.equal(a.g('REGION'), 'en-GB'); assert.equal(a.stored(S).lang, 'en-GB');
+    assert.equal(boot({ search: '?lang=en-GB', storage: richStorage() }).g('REGION'), 'pl');
+    assert.equal(boot({ search: '?lang=en-GB', storage: { [S]: { lang: 'en-US' } } }).g('REGION'), 'en-US');
+    assert.equal(boot({ search: '?lang=en-GB', storage: { [S]: { onboarded: true } } }).g('REGION'), 'pl');
+    assert.equal(boot({ search: '?lang=xx' }).g('REGION'), 'pl');
+  });
+
+  test('manifest angielski różni się tylko nazwą, opisem i językiem — to ta sama aplikacja', () => {
+    const pl = JSON.parse(src('manifest.webmanifest')), en = JSON.parse(src('manifest.en.webmanifest'));
+    assert.deepEqual(Object.keys(pl).filter(k => JSON.stringify(pl[k]) !== JSON.stringify(en[k])), ['name', 'description', 'lang']);
+    assert.deepEqual(Object.keys(en), Object.keys(pl));
   });
 });
