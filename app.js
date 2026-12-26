@@ -5,10 +5,11 @@
    Dane trzymane lokalnie w przeglądarce (localStorage).
    ========================================================= */
 
+// label — nazwa pory, inText — nazwa w środku zdania („Zapisano: rano”)
 const SLOTS = [
-  { id: 'morning',   label: 'Rano',       icon: '🌤️', color: '#f28bb6' },
-  { id: 'afternoon', label: 'Popołudnie', icon: '☀️',  color: '#e75a8d' },
-  { id: 'evening',   label: 'Wieczór',    icon: '🌙', color: '#8e2c66' },
+  { id: 'morning',   get label() { return tr('slot.morning'); },   get inText() { return tr('slot.in.morning'); },   icon: '🌤️', color: '#f28bb6' },
+  { id: 'afternoon', get label() { return tr('slot.afternoon'); }, get inText() { return tr('slot.in.afternoon'); }, icon: '☀️',  color: '#e75a8d' },
+  { id: 'evening',   get label() { return tr('slot.evening'); },   get inText() { return tr('slot.in.evening'); },   icon: '🌙', color: '#8e2c66' },
 ];
 const AVG_COLOR = '#c2185b';
 const KEY_ENTRIES = 'jt.entries.v1';
@@ -40,9 +41,10 @@ const fmt = fmtDate;   // data w wybranym języku (i18n/i18n.js)
 const hhmm = ts => { const d = new Date(ts); return `${pad2(d.getHours())}:${pad2(d.getMinutes())}`; };
 const minutesOf = t => { const [h, m] = t.split(':').map(Number); return h * 60 + m; };
 const nowMinutes = () => { const n = new Date(); return n.getHours() * 60 + n.getMinutes(); };
-const DOW_FULL = ['Niedziela', 'Poniedziałek', 'Wtorek', 'Środa', 'Czwartek', 'Piątek', 'Sobota'];
+const capital = s => s.charAt(0).toUpperCase() + s.slice(1);
 // Dymek po dotknięciu kreski „teraz” na osi doby: „Sobota, 31-10-2026, 14:52. Miłego dnia!”
-const nowText = (d = new Date()) => `${DOW_FULL[d.getDay()]}, ${pad2(d.getDate())}-${pad2(d.getMonth() + 1)}-${d.getFullYear()}, ${hhmm(d)}. Miłego dnia!`;
+const nowText = (d = new Date()) => tr('today.now', {
+  dow: capital(fmt(d, { weekday: 'long' })), date: REGION === 'pl' ? `${pad2(d.getDate())}-${pad2(d.getMonth() + 1)}-${d.getFullYear()}` : fmt(d, { day: 'numeric', month: 'long', year: 'numeric' }), time: hhmm(d) });
 // Dymek stoi tuż obok klikniętej kreski (w tym samym odcinku osi); ponowne dotknięcie lub 4 s — znika
 let nowTipTimer;
 function nowTipToggle(btn) {
@@ -111,11 +113,11 @@ function energyIcon(v) {
   return batterySvg(n, ENERGIES[n][0]);
 }
 // Nagłówek nad oceną samopoczucia (karta pory i samouczek); ikona = status 5 ze skali MOODS.
-const moodHeadHtml = () => `<div class="rate-head mood-head">${MOODS[5][0]} Samopoczucie</div>`;
+const moodHeadHtml = () => `<div class="rate-head mood-head">${MOODS[5][0]} ${tr('common.mood')}</div>`;
 // Wiersz energii jak wiersz nastroju: ikona, liczba, hasło (karta pory i samouczek).
 function energyRowHtml(en, idle) {
   const ie = idle ? ' idle' : '';
-  return `<div class="rate-head">🔋 Energia</div>
+  return `<div class="rate-head">🔋 ${tr('common.energy')}</div>
       <div class="en-mood" aria-live="polite">
         <span class="en-emo${ie}" aria-hidden="true">${energyIcon(en)}</span>
         <span class="en-val${ie}">${en}</span>
@@ -134,7 +136,7 @@ function load(k, def) {
 }
 function store(k, v) {
   try { localStorage.setItem(k, JSON.stringify(v)); return true; }
-  catch { toast('Nie udało się zapisać danych'); return false; }
+  catch { toast(tr('common.storeFail')); return false; }
 }
 
 let toastTimer;
@@ -267,10 +269,10 @@ function renderToday() {
 
   $('#view-today').innerHTML = `
     ${dayHeadHtml(`
-        <div class="eyebrow">${isToday ? 'Dziś' : esc(fmt(ui.day, { weekday: 'long' }))}</div>
+        <div class="eyebrow">${isToday ? tr('common.today') : esc(fmt(ui.day, { weekday: 'long' }))}</div>
         <h1>${esc(fmt(ui.day, { day: 'numeric', month: 'long' }))}</h1>`)}
     ${energyOn() ? balanceChipHtml(key) : ''}
-    <div class="tl" role="group" aria-label="Oś doby od ${clockMin(dayStartMin())} do ${clockMin(dayStartMin())}">
+    <div class="tl" role="group" aria-label="${tr('today.axis', { from: clockMin(dayStartMin()), to: clockMin(dayStartMin()) })}">
       ${SLOTS.map((s, i) => `<div class="tl-row">
         ${dayRailSeg(s, i, key, isToday)}
         <div class="tl-card">${(s.id !== cur && !ui.open[`${key}|${s.id}`])
@@ -287,11 +289,11 @@ function dayHeadHtml(inner) {
   const k = dkey(ui.day), tk = todayK();
   const jump = k < dkey(addDays(today0(), -1));
   return `<header class="head${jump ? ' jump' : ''}">
-      <button class="icon-btn" data-act="day-prev" aria-label="Poprzedni dzień">‹</button>
+      <button class="icon-btn" data-act="day-prev" aria-label="${tr('today.prev')}">‹</button>
       <div>${inner}</div>
       <span class="head-r">
-        <button class="icon-btn" data-act="day-next" aria-label="Następny dzień" ${k >= tk ? 'disabled' : ''}>›</button>
-        ${jump ? '<button class="icon-btn" data-act="day-today" aria-label="Wróć do dziś" title="Wróć do dziś">»</button>' : ''}
+        <button class="icon-btn" data-act="day-next" aria-label="${tr('today.next')}" ${k >= tk ? 'disabled' : ''}>›</button>
+        ${jump ? `<button class="icon-btn" data-act="day-today" aria-label="${tr('common.backToday')}" title="${tr('common.backToday')}">»</button>` : ''}
       </span>
     </header>`;
 }
@@ -316,19 +318,20 @@ function dayRailSeg(sl, i, key, isToday) {
   };
   const e = getEntry(key, sl.id);
   const m = entryMin(e?.t) ?? logMin(minutesOf(settings.times[sl.id]), b.s);
-  const lab = e ? `${sl.label}: wpis${e.t ? ` o ${hhmm(e.t)}` : ''}` : `${sl.label}: planowo ${settings.times[sl.id]}, brak wpisu`;
+  const lab = e ? tr(e.t ? 'today.dot.entryAt' : 'today.dot.entry', { slot: sl.label, time: hhmm(e.t) })
+    : tr('today.dot.plan', { slot: sl.label, time: settings.times[sl.id] });
   const nowM = logMin(nowMinutes(), b.s);
   const open = !!ui.open[`${key}|${sl.id}`];
   const first = i === 0, last = i === SLOTS.length - 1;
   return `<div class="tl-seg${first ? ' first' : ''}${last ? ' last' : ''}" style="--c:var(--c-${sl.id})">
     <i class="tl-line" aria-hidden="true"></i>
-    ${isToday && nowM >= f && nowM < t ? `<button class="tl-now" style="top:${pct(nowM)}" data-act="now-time" aria-label="Teraz: pokaż datę i godzinę"></button>` : ''}
+    ${isToday && nowM >= f && nowM < t ? `<button class="tl-now" style="top:${pct(nowM)}" data-act="now-time" aria-label="${tr('today.nowLabel')}"></button>` : ''}
     <span class="tl-hr${first ? ' edge' : ''}" style="top:0">${clockMin(f)}</span>
     ${last ? `<span class="tl-hr edge" style="top:100%">${clockMin(b.s)}</span>` : ''}
     ${medsOn() ? medRailTimes(key, sl.id).map(x => `<span class="tl-pill${x.done ? ' done' : ''}" style="top:${pct(logMin(minutesOf(x.s), b.s))}"
-      title="Leki ${x.s}${x.done ? ' — zapisane' : ''}" aria-hidden="true">💊</span>`).join('') : ''}
+      title="${tr(x.done ? 'today.pill.done' : 'today.pill', { time: x.s })}" aria-hidden="true">💊</span>`).join('') : ''}
     <button class="tl-dot${e ? ' on' : ''}" style="top:${pct(m)}" data-act="slot-dot" data-key="${key}" data-slot="${sl.id}"
-      aria-label="${esc(lab)}. ${open ? 'Zwiń' : 'Pokaż'} kartę" title="${esc(lab)}"></button>
+      aria-label="${esc(tr(open ? 'today.dot.close' : 'today.dot.open', { what: lab }))}" title="${esc(lab)}"></button>
   </div>`;
 }
 
@@ -337,12 +340,15 @@ function slotCompact(s, key) {
   const e = getEntry(key, s.id);
   const vals = e
     ? `<span class="c-vals"><span class="c-m">${e.v != null ? `${mood(e.v)[0]} <b>${e.v}</b>` : `${mood(5)[0]} <b>–</b>`}</span><span class="c-e">⚡ <b>${e.e ?? '–'}</b></span></span>`
-    : `<span class="c-vals c-none"><span class="c-dim" aria-hidden="true">${mood(5)[0]} ⚡</span>brak wpisu</span>`;
+    : `<span class="c-vals c-none"><span class="c-dim" aria-hidden="true">${mood(5)[0]} ⚡</span>${tr('today.noEntry')}</span>`;
+  const none = tr('today.none');
+  const aria = e ? tr('today.compact', { slot: s.label, mood: e.v ?? none, energy: e.e != null ? `${e.e} (${energyLevel(e.e)[1]})` : none })
+    : tr('today.compact.empty', { slot: s.label });
   return `
     <button class="card slot-compact ${e ? 'filled' : 'empty'}" data-act="slot-open" data-key="${key}" data-slot="${s.id}"
-            aria-label="${s.label}: ${e ? `nastrój ${e.v ?? 'brak'}, energia ${e.e != null ? `${e.e} (${energyLevel(e.e)[1]})` : 'brak'}` : 'brak wpisu'}. Rozwiń">
+            aria-label="${esc(aria)}">
       <span class="slot-icon" aria-hidden="true">${s.icon}</span>
-      <span class="c-name">${s.label}<small>${e ? `o ${hhmm(e.t)}` : `około ${settings.times[s.id]}`}</small></span>
+      <span class="c-name">${s.label}<small>${e ? tr('today.at', { time: hhmm(e.t) }) : tr('today.about', { time: settings.times[s.id] })}</small></span>
       ${vals}
       <span class="c-chev" aria-hidden="true">⌄</span>
     </button>`;
@@ -361,17 +367,17 @@ function slotCard(s, key, isNow, collapsible = false) {
   const dirty = (ui.drafts[dk] != null && ui.drafts[dk] !== e?.v)
     || (ui.drafts[`${dk}|e`] != null && ui.drafts[`${dk}|e`] !== e?.e);
   const im = idleM ? ' idle' : '', ie = idleE ? ' idle' : '';
-  const sub = e ? `Zapisano o ${hhmm(e.t)}` : `około ${settings.times[s.id]}`;
-  const badge = e ? '<span class="check" aria-label="Zapisano">✓</span>'
-    : isNow ? '<span class="pill">Teraz</span>' : '';
-  const btn = e ? (dirty ? 'Zaktualizuj' : 'Zapisano ✓') : 'Zapisz';
+  const sub = e ? tr('today.savedAt', { time: hhmm(e.t) }) : tr('today.about', { time: settings.times[s.id] });
+  const badge = e ? `<span class="check" aria-label="${tr('common.saved')}">✓</span>`
+    : isNow ? `<span class="pill">${tr('common.now')}</span>` : '';
+  const btn = e ? (dirty ? tr('common.update') : tr('common.savedTick')) : tr('common.save');
   return `
     <section class="card slot ${e ? 'saved' : ''} ${isNow && !e ? 'now' : ''}" data-slot="${s.id}" data-key="${key}">
       <div class="slot-head">
         <span class="slot-icon" aria-hidden="true">${s.icon}</span>
         <div><h2>${s.label}</h2><small>${sub}</small></div>
         ${badge}
-        ${collapsible ? `<button class="c-close" data-act="slot-close" aria-label="Zwiń">⌃</button>` : ''}
+        ${collapsible ? `<button class="c-close" data-act="slot-close" aria-label="${tr('common.collapse')}">⌃</button>` : ''}
       </div>
       ${moodHeadHtml()}
       <div class="mood" aria-live="polite">
@@ -380,14 +386,14 @@ function slotCard(s, key, isNow, collapsible = false) {
         <span class="lbl">${label}</span>
       </div>
       <input type="range" class="${im.trim()}" min="1" max="10" step="1" value="${v}" data-kind="mood" style="--p:${((v - 1) / 9) * 100}%"
-             aria-label="Samopoczucie: ${s.label}, skala 1–10">
-      <div class="scale"><span>1 · myśli i próby sb</span><span>10 · euforycznie</span></div>
+             aria-label="${tr('today.slider.mood', { slot: s.label })}">
+      <div class="scale"><span>${tr('scale.mood.min')}</span><span>${tr('scale.mood.max')}</span></div>
       ${energyRowHtml(en, idleE)}
       <input type="range" class="en${ie}" min="1" max="10" step="1" value="${en}" data-kind="energy" style="--p:${((en - 1) / 9) * 100}%"
-             aria-label="Energia: ${s.label}, skala 1–10">
-      <div class="scale"><span>1 · shutdown</span><span>10 · mogę góry przenosić</span></div>
+             aria-label="${tr('today.slider.energy', { slot: s.label })}">
+      <div class="scale"><span>${tr('scale.energy.min')}</span><span>${tr('scale.energy.max')}</span></div>
       <div class="actions">
-        ${e ? '<button class="btn ghost" data-act="del">Usuń</button>' : ''}
+        ${e ? `<button class="btn ghost" data-act="del">${tr('common.del')}</button>` : ''}
         <button class="btn primary" data-act="save" ${e && !dirty ? 'disabled' : ''}>${btn}</button>
       </div>
     </section>`;
@@ -417,7 +423,7 @@ function onSlider(input) {
     const dm = ui.drafts[`${key}|${slot}`], de = ui.drafts[`${key}|${slot}|e`];
     const dirty = (dm != null && dm !== e.v) || (de != null && de !== e.e);
     btn.disabled = !dirty;
-    btn.textContent = dirty ? 'Zaktualizuj' : 'Zapisano ✓';
+    btn.textContent = dirty ? tr('common.update') : tr('common.savedTick');
   }
 }
 
@@ -435,11 +441,9 @@ const CHART_H = { mood: 230, energy: 170 };
 const SERIES = {
   mood: {
     field: 'v', slots: SLOTS.map(s => s.color), avg: AVG_COLOR, bar: SLOTS[1].color, trend: SLOTS[2].color,
-    name: 'samopoczucia',
   },
   energy: {
     field: 'e', slots: ['#8fd3a4', '#3fa36b', '#1d6b45'], avg: '#2e7d4f', bar: '#3fa36b', trend: '#1d6b45',
-    name: 'energii',
   },
 };
 
@@ -516,8 +520,8 @@ function weekChart(days, kind = 'mood') {
     s += `<text class="${cls}" x="${xOf(i)}" y="${H - 4}" text-anchor="middle">${d.getDate()}</text>`;
   });
 
-  if (!any) s += `<text class="empty" x="${L + IW / 2}" y="${T + IH / 2}" text-anchor="middle">Brak wpisów w tym tygodniu</text>`;
-  return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Wykres ${S.name} w tygodniu">${s}</svg>`;
+  if (!any) s += `<text class="empty" x="${L + IW / 2}" y="${T + IH / 2}" text-anchor="middle">${tr('week.empty')}</text>`;
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${tr(`chart.week.${kind}`)}">${s}</svg>`;
 }
 
 function monthChart(first, kind = 'mood') {
@@ -560,8 +564,8 @@ function monthChart(first, kind = 'mood') {
     }
   });
 
-  if (!avgs.some(a => a != null)) s += `<text class="empty" x="${L + IW / 2}" y="${T + IH / 2}" text-anchor="middle">Brak wpisów w tym miesiącu</text>`;
-  return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Wykres średniego poziomu ${S.name} w miesiącu">${s}</svg>`;
+  if (!avgs.some(a => a != null)) s += `<text class="empty" x="${L + IW / 2}" y="${T + IH / 2}" text-anchor="middle">${tr('month.empty')}</text>`;
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${tr(`chart.month.${kind}`)}">${s}</svg>`;
 }
 
 // Nagłówek sekcji wykresu: kolorowa kropka + tytuł (+ opcjonalny podpis po prawej).
@@ -590,13 +594,13 @@ function statsFor(days) {
 }
 
 function detailHtml(k) {
-  if (!k) return '<span class="muted">Dotknij dnia na wykresie, aby zobaczyć szczegóły.</span>';
+  if (!k) return `<span class="muted">${tr('chart.tapDay')}</span>`;
   const d = parseKey(k);
   const row = kind => {
     const f = SERIES[kind].field;
     const parts = SLOTS.map(s => { const v = getEntry(k, s.id)?.[f]; return `${s.label}:&nbsp;<b>${v ?? '–'}</b>`; });
     const a = seriesAvg(k, kind);
-    return `${parts.join(' · ')}${a != null ? ` · średnia&nbsp;<b>${round1(a)}</b>` : ''}`;
+    return `${parts.join(' · ')}${a != null ? ` · ${tr('chart.avg')}&nbsp;<b>${round1(a)}</b>` : ''}`;
   };
   return `<b>${esc(fmt(d, { weekday: 'long', day: 'numeric', month: 'long' }))}</b>
           <div class="drow"><i style="background:${AVG_COLOR}"></i>${row('mood')}</div>
@@ -605,8 +609,8 @@ function detailHtml(k) {
 
 function deltaHtml(d) {
   if (d == null) return '';
-  if (Math.abs(d) < 0.05) return '<div class="d same" title="względem poprzedniego okresu">= jak poprz.</div>';
-  return `<div class="d ${d > 0 ? 'up' : 'down'}" title="względem poprzedniego okresu">${d > 0 ? '▲' : '▼'} ${round1(Math.abs(d))}</div>`;
+  if (Math.abs(d) < 0.05) return `<div class="d same" title="${tr('chart.vsPrev')}">${tr('chart.same')}</div>`;
+  return `<div class="d ${d > 0 ? 'up' : 'down'}" title="${tr('chart.vsPrev')}">${d > 0 ? '▲' : '▼'} ${round1(Math.abs(d))}</div>`;
 }
 
 function slotAvgHtml(per) {
@@ -625,8 +629,8 @@ function legendHtml(extra, colors = SLOTS.map(s => s.color)) {
 function monthLegendHtml(kind) {
   const S = SERIES[kind];
   return `<div class="legend">
-    <span><i style="background:${S.bar}"></i>średnia dnia</span>
-    <span><i class="line" style="background:${S.trend}"></i>trend (7 dni)</span>
+    <span><i style="background:${S.bar}"></i>${tr('chart.dayAvg')}</span>
+    <span><i class="line" style="background:${S.trend}"></i>${tr('chart.trend7')}</span>
   </div>`;
 }
 
@@ -642,32 +646,32 @@ function renderWeek() {
 
   $('#view-week').innerHTML = `
     <header class="head">
-      <button class="icon-btn" data-act="week-prev" aria-label="Poprzedni tydzień">‹</button>
+      <button class="icon-btn" data-act="week-prev" aria-label="${tr('week.prev')}">‹</button>
       <div>
-        <div class="eyebrow">${isCurrent ? 'Ten tydzień' : 'Tydzień'}</div>
+        <div class="eyebrow">${isCurrent ? tr('week.this') : tr('common.week')}</div>
         <h1>${esc(fmt(days[0], { day: 'numeric', month: 'short' }))} – ${esc(fmt(days[6], { day: 'numeric', month: 'short' }))}</h1>
       </div>
-      <button class="icon-btn" data-act="week-next" aria-label="Następny tydzień" ${isCurrent ? 'disabled' : ''}>›</button>
+      <button class="icon-btn" data-act="week-next" aria-label="${tr('week.next')}" ${isCurrent ? 'disabled' : ''}>›</button>
     </header>
     <p class="lead">${esc(fmt(days[6], { year: 'numeric' }))}</p>
     <div class="stats">
-      <div class="stat"><div class="n">${round1(st.avg)}</div><div class="t">średnia</div>
+      <div class="stat"><div class="n">${round1(st.avg)}</div><div class="t">${tr('chart.avg')}</div>
         ${deltaHtml(delta)}</div>
-      <div class="stat"><div class="n">${st.count}<span style="font-size:15px">/${st.possible}</span></div><div class="t">wpisy</div></div>
-      <div class="stat"><div class="n">${st.best ? esc(fmt(st.best.d, { weekday: 'short' }).replace('.', '')) : '–'}</div><div class="t">najlepszy dzień</div></div>
+      <div class="stat"><div class="n">${st.count}<span style="font-size:15px">/${st.possible}</span></div><div class="t">${tr('chart.entries')}</div></div>
+      <div class="stat"><div class="n">${st.best ? esc(fmt(st.best.d, { weekday: 'short' }).replace('.', '')) : '–'}</div><div class="t">${tr('chart.best')}</div></div>
     </div>
     <div class="card chart-card">
-      ${chartTitle('Samopoczucie', AVG_COLOR)}
+      ${chartTitle(tr('common.mood'), AVG_COLOR)}
       ${weekChart(days, 'mood')}
       ${legendHtml('')}
       <div class="chart-sep"></div>
-      ${chartTitle('Energia', SERIES.energy.avg, 'odczuwana, 1–10')}
+      ${chartTitle(tr('common.energy'), SERIES.energy.avg, tr('chart.felt'))}
       ${weekChart(days, 'energy')}
       ${legendHtml('', SERIES.energy.slots)}
       <div class="detail" id="week-detail">${detailHtml(ui.selWeek)}</div>
     </div>
     ${medsOn() ? medsChartCard(days.map(dkey), 'week') : ''}
-    <div class="card"><h3>Średnio o porach dnia</h3>${slotAvgHtml(st.per)}</div>
+    <div class="card"><h3>${tr('chart.bySlot')}</h3>${slotAvgHtml(st.per)}</div>
   `;
 }
 
@@ -687,32 +691,32 @@ function renderMonth() {
 
   $('#view-month').innerHTML = `
     <header class="head">
-      <button class="icon-btn" data-act="month-prev" aria-label="Poprzedni miesiąc">‹</button>
+      <button class="icon-btn" data-act="month-prev" aria-label="${tr('common.prevMonth')}">‹</button>
       <div>
-        <div class="eyebrow">${isCurrent ? 'Ten miesiąc' : 'Miesiąc'}</div>
-        <h1>${esc(title.charAt(0).toUpperCase() + title.slice(1))}</h1>
+        <div class="eyebrow">${isCurrent ? tr('month.this') : tr('common.month')}</div>
+        <h1>${esc(capital(title))}</h1>
       </div>
-      <button class="icon-btn" data-act="month-next" aria-label="Następny miesiąc" ${isCurrent ? 'disabled' : ''}>›</button>
+      <button class="icon-btn" data-act="month-next" aria-label="${tr('common.nextMonth')}" ${isCurrent ? 'disabled' : ''}>›</button>
     </header>
     <p class="lead">${first.getFullYear()}</p>
     <div class="stats">
-      <div class="stat"><div class="n">${round1(st.avg)}</div><div class="t">średnia</div>
+      <div class="stat"><div class="n">${round1(st.avg)}</div><div class="t">${tr('chart.avg')}</div>
         ${deltaHtml(delta)}</div>
-      <div class="stat"><div class="n">${st.count}<span style="font-size:15px">/${st.possible}</span></div><div class="t">wpisy</div></div>
-      <div class="stat"><div class="n">${st.best ? st.best.d.getDate() : '–'}</div><div class="t">najlepszy dzień</div></div>
+      <div class="stat"><div class="n">${st.count}<span style="font-size:15px">/${st.possible}</span></div><div class="t">${tr('chart.entries')}</div></div>
+      <div class="stat"><div class="n">${st.best ? st.best.d.getDate() : '–'}</div><div class="t">${tr('chart.best')}</div></div>
     </div>
     <div class="card chart-card">
-      ${chartTitle('Samopoczucie', AVG_COLOR)}
+      ${chartTitle(tr('common.mood'), AVG_COLOR)}
       ${monthChart(first, 'mood')}
       ${monthLegendHtml('mood')}
       <div class="chart-sep"></div>
-      ${chartTitle('Energia', SERIES.energy.avg, 'odczuwana, 1–10')}
+      ${chartTitle(tr('common.energy'), SERIES.energy.avg, tr('chart.felt'))}
       ${monthChart(first, 'energy')}
       ${monthLegendHtml('energy')}
       <div class="detail" id="month-detail">${detailHtml(ui.selMonth)}</div>
     </div>
     ${medsOn() ? medsChartCard(days.map(dkey), 'month') : ''}
-    <div class="card"><h3>Średnio o porach dnia</h3>${slotAvgHtml(st.per)}</div>
+    <div class="card"><h3>${tr('chart.bySlot')}</h3>${slotAvgHtml(st.per)}</div>
   `;
 }
 
@@ -1485,19 +1489,19 @@ document.addEventListener('click', async ev => {
       renderToday();
       navRateSync();
       // Potwierdzenie: nastrój (emoji) i energia (bateria jak w karcie pory) — to, co zostało zapisane.
-      const pora = SLOTS.find(s => s.id === slot).label.toLowerCase();
+      const pora = SLOTS.find(s => s.id === slot).inText;
       const m = v != null ? { emo: mood(v)[0], txt: `${v}/10` } : null;
-      const txtE = en != null ? `energia ${en}/10` : '';
+      const txtE = en != null ? tr('today.toast.energy', { n: en }) : '';
       const lead = m ? m.emo : '🔋';
       const parts = [m?.txt, txtE].filter(Boolean);
       const htmlE = en != null ? `<span class="toast-en">${energyIcon(en)} ${en}/10</span>` : '';
-      toast(`${lead} Zapisano: ${pora} — ${parts.join(' · ')}`,
-        `${m ? `${m.emo} ` : ''}Zapisano: ${esc(pora)} — ${[m?.txt, htmlE].filter(Boolean).join(' · ')}`);
+      toast(`${lead} ${tr('today.toast.saved', { slot: pora, what: parts.join(' · ') })}`,
+        `${m ? `${m.emo} ` : ''}${tr('today.toast.saved', { slot: esc(pora), what: [m?.txt, htmlE].filter(Boolean).join(' · ') })}`);
       break;
     }
     case 'del': {
       const { key, slot } = card.dataset;
-      if (confirm('Usunąć tę ocenę?')) {
+      if (confirm(tr('today.confirmDel'))) {
         delEntry(key, slot);
         delete ui.drafts[`${key}|${slot}`];
         delete ui.drafts[`${key}|${slot}|e`];
