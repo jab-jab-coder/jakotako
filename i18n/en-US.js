@@ -31,4 +31,11 @@ I18N['en-US'] = {
 
   /* ---------- samouczek ---------- */
   'tut.3.how': 'Touch each slider separately. Gray means “not set yet” — only the ones you set get saved. Happy with the default values? Tap Save: that activates both sliders, and a second tap saves them. Your entries will turn into charts in the <b>Week</b> and <b>Month</b> views.',
+
+  /* ---------- pozostałe ---------- */
+  'ask.text': 'If you leave now, you’ll lose what you set on the sliders. What do you want to do?',
+  'energy.due.fill': 'Fill out',
+  'meds.form.name.ph': 'e.g. Ritalin',
+  'meds.form.note.ph': 'e.g. after eating',
+  'tpl.ruch': 'Exercise, sports',
 };

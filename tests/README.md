@@ -48,6 +48,7 @@ Opcjonalnie: Settings → Branches → reguła dla `main` → *Require status ch
 | `contract.test.mjs` | strażnik zasad danych (opis niżej) |
 | `i18n.test.mjs` | słowniki (komplet, parametry, liczba mnoga, nieużywane klucze), daty/godziny/liczby w regionach, przełączanie regionu, te same zapisane dane w każdym regionie (godziny, północ, zmiana czasu), kod bez polskich tekstów poza słownikiem, stałe id sekcji Ustawień, kolejność skryptów i `SHELL` |
 | `sw.test.mjs` | service worker: powiadomienia w wybranym języku, stary stan bez `texts`, brak powtórek, pliki offline, kasowanie tylko własnych cache |
+| `lifecycle.test.mjs` | cały cykl życia w trzech językach: pierwszy start, dzień użycia, zmiana języka, kopia, usunięcie danych, nowy telefon w innym języku, aktualizacja ze starszej polskiej wersji |
 | `pobierz.test.mjs` | strona instalacji: komplet angielskich tekstów, przełącznik, link `?lang=en` |
 | `i18n-snapshot.test.mjs` | strażnik polskiej wersji: teksty i HTML wszystkich scen identyczne z zapisem w `fixtures/snapshot-pl.json` |
 

@@ -16,7 +16,7 @@ const COMPLIMENTS_EN = {
     ['💖', 'The world’s better with you in it'],
     ['🍀', 'You’ve got a good heart, and the world will notice'],
     ['☀️', 'You brighten up any day'],
-    ['💪', 'You’re doing it, seriously'],
+    ['💪', 'You’re doing great, seriously'],
     ['🦄', 'There’s nobody else quite like you'],
     ['🎉', 'Everything’s more fun with you'],
     ['🌻', 'You’ve got a lovely smile, hee hee'],
@@ -108,7 +108,7 @@ const COMPLIMENTS_EN = {
       ['👣', 'Every step outside is a step closer to yourself.'],
     ],
     cisza: [
-      ['🔋', 'Silence is recharging. Silence is love.'],
+      ['🔋', 'Quiet is how you recharge. Quiet is love.'],
       ['🦉', 'You know how to give your senses a break. That’s wise.'],
       ['🌑', 'Dark room, calm mind. Good choice.'],
     ],
@@ -134,18 +134,18 @@ const COMPLIMENTS_EN = {
     ],
     'czas-sam': [
       ['🗓️', 'No plan is also a plan, and a very good one.'],
-      ['💎', 'You know how to be with yourself. That’s a rare skill. Congratulations!'],
+      ['💎', 'You know how to enjoy your own company. That’s a rare skill. Congratulations!'],
       ['☁️', 'You don’t have to do anything. That’s the whole point. You’re awesome!'],
     ],
     'dobry-sen': [
       ['🚀', 'Well-rested you is dynamite. Though I love every version!'],
       ['🌟', 'A good night is the best deposit there is. Congratulations.'],
-      ['🙏', 'Your body says thanks for the rest. I’m taking a bow too!'],
+      ['🙏', 'Your body says thanks for the rest. And I bow to you too!'],
     ],
     ruch: [
-      ['🏃', 'Getting moving means beating the sofa. Respect.'],
+      ['🏃', 'You got moving and beat the sofa. Respect.'],
       ['🚴', 'Every bit of movement counts, and it’s fun. Thank you!'],
-      ['💚', 'Your body thanks you. So does your head. And I’m taking a bow!'],
+      ['💚', 'Your body thanks you. So does your head. And I bow to you!'],
     ],
   },
 
@@ -180,7 +180,7 @@ const COMPLIMENTS_EN = {
 
     // ➕ Wpłaty
     'd.spol': [
-      ['🌿', 'Good times, good charging. Keep it up.'],
+      ['🌿', 'Good times, battery topped up. Keep it up.'],
       ['💞', 'You know how to choose what’s good for you. That’s wise.'],
       ['😊', 'You deserved that. I’m happy for you, congrats!'],
     ],
@@ -212,7 +212,11 @@ const COMPLIMENTS_EN = {
     'Helloooo! Being with you is bloody brilliant': 'Helloooo! Being with you is freaking awesome',
     'Going out and seeing people is proper work. Nice one.': 'Going out and seeing people is real work. Nice job.',
     'Be yourself, even if your masking is bloody impressive!': 'Be yourself, even if your masking is damn impressive!',
-    'Getting moving means beating the sofa. Respect.': 'Getting moving means beating the couch. Respect.',
+    'You got moving and beat the sofa. Respect.': 'You got moving and beat the couch. Respect.',
+    'Crowds, noise, changes, and you still get there.': 'Crowds, noise, transfers, and you still get there.',
+    'Journey done. You’ve earned some quiet.': 'Commute done. You’ve earned some quiet.',
+    'Shopping: basket full, nerves mostly intact. Bravo.': 'Groceries: cart full, nerves mostly intact. Bravo.',
+    'Shopping done. The worst is behind you.': 'Groceries done. The worst is behind you.',
     'Your body put in a shift today. I appreciate it!': 'Your body worked hard today. I appreciate it!',
   },
 };
