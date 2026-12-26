@@ -55,6 +55,11 @@
     display: grid; gap: 18px;
   }
 
+  /* ---------- wybór języka ---------- */
+  .langs { display: flex; justify-content: center; gap: 8px; }
+  .lang { font: inherit; font-weight: 700; font-size: 14px; min-height: 40px; padding: 6px 16px; border-radius: 99px; border: 1.5px solid var(--line); background: var(--card); color: var(--ink); cursor: pointer; }
+  .lang[aria-pressed="true"] { background: var(--rose); border-color: var(--rose); color: #fff; }
+
   /* ---------- nagłówek ---------- */
   .hero { display: grid; justify-items: center; text-align: center; gap: 10px; padding-top: 6px; }
   .tako { width: 211px; height: auto; }
@@ -142,73 +147,78 @@
 <body>
 <main class="wrap">
 
+  <nav class="langs" aria-label="Język / Language">
+    <button class="lang" type="button" data-lang="pl" lang="pl">Polski</button>
+    <button class="lang" type="button" data-lang="en" lang="en">English</button>
+  </nav>
+
   <!-- Otwarte z Messengera, Instagrama itp.: tam nie da się zainstalować aplikacji -->
   <section class="inapp" id="inapp" hidden>
-    <h2>Otwórz w zwykłej przeglądarce</h2>
-    <p id="inapp-text">Ten link otworzył się w przeglądarce komunikatora. Stąd nie da się dodać aplikacji do ekranu, a wpisy mogłyby zniknąć.</p>
+    <h2 data-t="inapp.h">Otwórz w zwykłej przeglądarce</h2>
+    <p id="inapp-text" data-t="inapp.p">Ten link otworzył się w przeglądarce komunikatora. Stąd nie da się dodać aplikacji do ekranu, a wpisy mogłyby zniknąć.</p>
     <div class="row-btns">
-      <a class="btn primary" id="open-chrome" href="#" hidden>Otwórz w Chrome</a>
-      <button class="btn soft" id="copy-1" type="button">Kopiuj link</button>
+      <a class="btn primary" id="open-chrome" href="#" hidden data-t="inapp.chrome">Otwórz w Chrome</a>
+      <button class="btn soft" id="copy-1" type="button" data-t="copy.1">Kopiuj link</button>
     </div>
   </section>
 
   <header class="hero">
-    <img class="tako" src="icons/tako.svg" alt="Tako — uśmiechnięta różowa ośmiornica, która napina ramiona" width="211" height="168">
+    <img class="tako" src="icons/tako.svg" alt="Tako — uśmiechnięta różowa ośmiornica, która napina ramiona" data-t-alt="tako" width="211" height="168">
     <h1>JakoTako</h1>
-    <p class="tagline">Zauważaj, jak się czujesz, i zarządzaj swoją energią — wystarczą krótkie oceny w ciągu dnia.</p>
-    <div class="sample" aria-label="Przykładowa ocena: rano, samopoczucie 6, Dobrze, energia 5">
-      <span class="emo" aria-hidden="true">🙂</span><b>6</b><span class="lbl">Dobrze</span><span class="en">⚡ 5</span>
+    <p class="tagline" data-t="tagline">Zauważaj, jak się czujesz, i zarządzaj swoją energią — wystarczą krótkie oceny w ciągu dnia.</p>
+    <div class="sample" aria-label="Przykładowa ocena: rano, samopoczucie 6, Dobrze, energia 5" data-t-aria-label="sample">
+      <span class="emo" aria-hidden="true">🙂</span><b>6</b><span class="lbl" data-t="sample.lbl">Dobrze</span><span class="en">⚡ 5</span>
     </div>
     <div class="cta">
-      <a class="btn primary" id="open-app" href="./">Otwórz aplikację</a>
-      <p class="facts">Za darmo · bez konta · działa bez internetu</p>
+      <a class="btn primary" id="open-app" href="./" data-t="open">Otwórz aplikację</a>
+      <p class="facts" data-t="facts">Za darmo · bez konta · działa bez internetu</p>
     </div>
   </header>
 
   <section class="card">
-    <h2>Co to jest?</h2>
-    <p>Aplikacja <i>JakoTako</i> pomaga zauważać, jak się czujesz i jak zarządzać Twoją energią — wystarczą krótkie oceny dzienne i szybka księgowość energetyczna, a poznasz lepiej siebie.</p>
+    <h2 data-t="what.h">Co to jest?</h2>
+    <p data-t="what.p">Aplikacja <i>JakoTako</i> pomaga zauważać, jak się czujesz i jak zarządzać Twoją energią — wystarczą krótkie oceny dzienne i szybka księgowość energetyczna, a poznasz lepiej siebie.</p>
     <ul class="plain" style="margin-top:12px">
-      <li><span aria-hidden="true">🌤️</span><span>Ocena samopoczucia i energii rano, po południu i wieczorem — skala 1–10.</span></li>
-      <li><span aria-hidden="true">⚡</span><span>Księgowość energetyczna: co dodaje, a co zabiera Ci energię, i saldo dnia.</span></li>
-      <li><span aria-hidden="true">📈</span><span>Wykresy tygodnia i miesiąca, dzienniczek leków, krótkie ankiety.</span></li>
-      <li><span aria-hidden="true">🔒</span><span>Twoje dane zostają na Twoim telefonie. Nie ma konta ani serwera.</span></li>
+      <li><span aria-hidden="true">🌤️</span><span data-t="what.1">Ocena samopoczucia i energii rano, po południu i wieczorem — skala 1–10.</span></li>
+      <li><span aria-hidden="true">⚡</span><span data-t="what.2">Księgowość energetyczna: co dodaje, a co zabiera Ci energię, i saldo dnia.</span></li>
+      <li><span aria-hidden="true">📈</span><span data-t="what.3">Wykresy tygodnia i miesiąca, dzienniczek leków, krótkie ankiety.</span></li>
+      <li><span aria-hidden="true">🔒</span><span data-t="what.4">Twoje dane zostają na Twoim telefonie. Nie ma konta ani serwera.</span></li>
     </ul>
   </section>
 
   <div id="platforms" style="display:grid;gap:18px">
     <section class="card platform" id="p-android" data-os="android">
-      <div class="head"><h2>Android</h2><span class="mine">Twój telefon</span></div>
+      <div class="head"><h2>Android</h2><span class="mine" data-t="mine">Twój telefon</span></div>
       <ol class="steps">
-        <li><span>Otwórz ten link w <b>Chrome</b> i dotknij <span class="ui">Otwórz aplikację</span>.</span></li>
-        <li><span>Chrome zaproponuje <span class="ui">Zainstaluj</span> — potwierdź.
+        <li><span data-t="and.1">Otwórz ten link w <b>Chrome</b> i dotknij <span class="ui">Otwórz aplikację</span>.</span></li>
+        <li><span data-t="and.2">Chrome zaproponuje <span class="ui">Zainstaluj</span> — potwierdź.
           <span class="sub">Jeśli nie zaproponuje: menu <span class="ui">⋮</span> w prawym górnym rogu → <span class="ui">Zainstaluj aplikację</span> albo <span class="ui">Dodaj do ekranu głównego</span>.</span></span></li>
-        <li><span>Uruchamiaj JakoTako z ikony na ekranie telefonu — jak każdą aplikację.</span></li>
+        <li><span data-t="and.3">Uruchamiaj JakoTako z ikony na ekranie telefonu — jak każdą aplikację.</span></li>
       </ol>
       <details class="more">
-        <summary>Masz Samsung Internet albo Firefox?</summary>
+        <summary data-t="and.more">Masz Samsung Internet albo Firefox?</summary>
         <div>
-          <p><b>Samsung Internet:</b> menu <span class="ui">≡</span> → <span class="ui">Dodaj stronę do</span> → <span class="ui">Ekran startowy</span>.</p>
-          <p><b>Firefox:</b> menu <span class="ui">⋮</span> → <span class="ui">Dodaj do ekranu głównego</span>.</p>
+          <p data-t="and.sams"><b>Samsung Internet:</b> menu <span class="ui">≡</span> → <span class="ui">Dodaj stronę do</span> → <span class="ui">Ekran startowy</span>.</p>
+          <p data-t="and.ff"><b>Firefox:</b> menu <span class="ui">⋮</span> → <span class="ui">Dodaj do ekranu głównego</span>.</p>
         </div>
       </details>
     </section>
 
     <section class="card platform" id="p-ios" data-os="ios">
-      <div class="head"><h2>iPhone i iPad</h2><span class="mine">Twój telefon</span></div>
+      <div class="head"><h2 data-t="ios.h">iPhone i iPad</h2><span class="mine" data-t="mine">Twój telefon</span></div>
       <ol class="steps">
-        <li><span>Otwórz ten link w <b>Safari</b> i dotknij <span class="ui">Otwórz aplikację</span>.</span></li>
-        <li><span>Dotknij <span class="ui">Udostępnij</span> (kwadrat ze strzałką w górę).
+        <li><span data-t="ios.1">Otwórz ten link w <b>Safari</b> i dotknij <span class="ui">Otwórz aplikację</span>.</span></li>
+        <li><span data-t="ios.2">Dotknij <span class="ui">Udostępnij</span> (kwadrat ze strzałką w górę).
           <span class="sub">W iOS 26 najpierw dotknij <span class="ui">⋯</span> obok paska adresu, potem <span class="ui">Udostępnij</span>.</span></span></li>
-        <li><span>Przewiń w dół, wybierz <span class="ui">Do ekranu początkowego</span>, a potem <span class="ui">Dodaj</span>.
+        <li><span data-t="ios.3">Przewiń w dół, wybierz <span class="ui">Do ekranu początkowego</span>, a potem <span class="ui">Dodaj</span>.
           <span class="sub">Jeśli widzisz przełącznik otwierania jako aplikacja webowa — zostaw go włączony.</span></span></li>
-        <li><span>Zamknij Safari i otwórz JakoTako <b>z ikony</b> na ekranie. Dopiero tam zrób pierwszy wpis.</span></li>
+        <li><span data-t="ios.4">Zamknij Safari i otwórz JakoTako <b>z ikony</b> na ekranie. Dopiero tam zrób pierwszy wpis.</span></li>
       </ol>
-      <p class="note"><b>Ważne:</b> na iPhonie Safari i aplikacja z ikony mają osobną pamięć. Wpisy zrobione w Safari nie przejdą do aplikacji — dlatego najpierw dodaj ją do ekranu.</p>
+      <p class="note" data-t="ios.note"><b>Ważne:</b> na iPhonie Safari i aplikacja z ikony mają osobną pamięć. Wpisy zrobione w Safari nie przejdą do aplikacji — dlatego najpierw dodaj ją do ekranu.</p>
       <details class="more">
-        <summary>Używasz Chrome na iPhonie?</summary>
+        <summary data-t="ios.more">Używasz Chrome na iPhonie?</summary>
         <div>
-          <p>Też się da (iOS 16.4 i nowsze): przycisk <span class="ui">Udostępnij</span> przy pasku adresu → <span class="ui">Do ekranu początkowego</span>. Jeśli tej opcji nie ma, otwórz link w Safari.</p>
+          <p data-t="ios.chrome">Też się da (iOS 16.4 i nowsze): przycisk <span class="ui">Udostępnij</span> przy pasku adresu → <span class="ui">Do ekranu początkowego</span>. Jeśli tej opcji nie ma, otwórz link w Safari.</p>
         </div>
       </details>
     </section>
@@ -217,26 +227,26 @@
   <section class="card" id="desktop" hidden>
     <div class="desk">
       <div>
-        <p class="eyebrow">Jesteś na komputerze?</p>
-        <p>JakoTako jest zrobione na telefon. Otwórz na telefonie adres <b>jab-jab-coder.github.io/jakotako/pobierz.html</b> i zainstaluj aplikację tam.</p>
+        <p class="eyebrow" data-t="desk.h">Jesteś na komputerze?</p>
+        <p data-t="desk.p">JakoTako jest zrobione na telefon. Otwórz na telefonie adres <b>jab-jab-coder.github.io/jakotako/pobierz.html</b> i zainstaluj aplikację tam.</p>
       </div>
     </div>
   </section>
 
   <section class="card">
-    <h2>Dobrze wiedzieć</h2>
+    <h2 data-t="know.h">Dobrze wiedzieć</h2>
     <ul class="plain">
-      <li><span aria-hidden="true">💾</span><span>Wszystko jest zapisane tylko na Twoim telefonie. Usunięcie aplikacji albo wyczyszczenie danych przeglądarki kasuje wpisy — czasem zrób kopię: <b>Ustawienia → Dane → Eksportuj kopię</b>.</span></li>
-      <li><span aria-hidden="true">📱</span><span>Nowy telefon? Zrób eksport na starym, a na nowym <b>Importuj kopię</b>.</span></li>
-      <li><span aria-hidden="true">⏰</span><span>Najpewniejsze przypomnienia dodasz do kalendarza: <b>Ustawienia → Przypomnienia</b>.</span></li>
-      <li><span aria-hidden="true">🦄</span><span>Przy pierwszym uruchomieniu poprowadzi Cię krótki samouczek. Wrócisz do niego w Ustawieniach.</span></li>
+      <li><span aria-hidden="true">💾</span><span data-t="know.1">Wszystko jest zapisane tylko na Twoim telefonie. Usunięcie aplikacji albo wyczyszczenie danych przeglądarki kasuje wpisy — czasem zrób kopię: <b>Ustawienia → Dane → Eksportuj kopię</b>.</span></li>
+      <li><span aria-hidden="true">📱</span><span data-t="know.2">Nowy telefon? Zrób eksport na starym, a na nowym <b>Importuj kopię</b>.</span></li>
+      <li><span aria-hidden="true">⏰</span><span data-t="know.3">Najpewniejsze przypomnienia dodasz do kalendarza: <b>Ustawienia → Przypomnienia</b>.</span></li>
+      <li><span aria-hidden="true">🦄</span><span data-t="know.4">Przy pierwszym uruchomieniu poprowadzi Cię krótki samouczek. Wrócisz do niego w Ustawieniach.</span></li>
     </ul>
   </section>
 
   <footer>
-    <p>Brakuje Ci czegoś? Daj znak Jackowi, serio!</p>
+    <p data-t="foot">Brakuje Ci czegoś? Daj znak Jackowi, serio!</p>
     <p><a class="mail" href="mailto:jacekbrzeski9+jakotako@gmail.com">jacekbrzeski9+jakotako@gmail.com</a></p>
-    <p><button class="btn soft" id="copy-2" type="button">Kopiuj link do tej strony</button></p>
+    <p><button class="btn soft" id="copy-2" type="button" data-t="copy.2">Kopiuj link do tej strony</button></p>
   </footer>
 </main>
 
@@ -249,8 +259,79 @@
   // Przeglądarki wbudowane w komunikatory (nie da się z nich zainstalować aplikacji)
   var inApp = /FBAN|FBAV|FB_IAB|Instagram|Messenger|Line\/|Snapchat|musical_ly|TikTok|LinkedInApp|Twitter/i.test(ua);
 
-  // Adres aplikacji: ten sam folder co ta strona
-  var appUrl = new URL('./', location.href);
+  // Polski jest w HTML (data-t), angielski tutaj. Wybór języka tylko przyciskiem albo linkiem ?lang=en — bez zgadywania z telefonu.
+  var EN = {
+    "inapp.h": "Open in your regular browser",
+    "inapp.p": "This link opened in a messaging app’s browser. You can’t add the app to your home screen from here, and your entries could disappear.",
+    "inapp.chrome": "Open in Chrome",
+    "copy.1": "Copy link",
+    "tagline": "Notice how you feel and manage your energy — a few quick ratings a day is all it takes.",
+    "sample.lbl": "Good",
+    "open": "Open the app",
+    "facts": "Free · no account · works offline",
+    "what.h": "What is it?",
+    "what.p": "<i>JakoTako</i> (Polish for “so-so”) helps you notice how you feel and how to manage your energy — a few quick ratings a day and some speedy energy accounting, and you’ll get to know yourself better.",
+    "what.1": "Rate your mood and energy in the morning, afternoon and evening — on a 1–10 scale.",
+    "what.2": "Energy accounting: what gives you energy, what takes it away, and your balance for the day.",
+    "what.3": "Weekly and monthly charts, a meds diary, short surveys.",
+    "what.4": "Your data stays on your phone. There’s no account and no server.",
+    "mine": "Your phone",
+    "and.1": "Open this link in <b>Chrome</b> and tap <span class=\"ui\">Open the app</span>.",
+    "and.2": "Chrome will offer to <span class=\"ui\">Install</span> — confirm.\n          <span class=\"sub\">If it doesn’t: tap the <span class=\"ui\">⋮</span> menu in the top right corner → <span class=\"ui\">Install app</span> or <span class=\"ui\">Add to Home screen</span>.</span>",
+    "and.3": "Start JakoTako from the icon on your home screen — like any other app.",
+    "ios.1": "Open this link in <b>Safari</b> and tap <span class=\"ui\">Open the app</span>.",
+    "ios.2": "Tap <span class=\"ui\">Share</span> (a square with an arrow pointing up).\n          <span class=\"sub\">In iOS 26, first tap <span class=\"ui\">⋯</span> next to the address bar, then <span class=\"ui\">Share</span>.</span>",
+    "ios.3": "Scroll down, choose <span class=\"ui\">Add to Home Screen</span>, then <span class=\"ui\">Add</span>.\n          <span class=\"sub\">If you see a switch for opening it as a web app — leave it on.</span>",
+    "ios.4": "Close Safari and open JakoTako <b>from the icon</b> on your home screen. Make your first entry there, not before.",
+    "and.more": "Using Samsung Internet or Firefox?",
+    "and.sams": "<b>Samsung Internet:</b> <span class=\"ui\">≡</span> menu → <span class=\"ui\">Add page to</span> → <span class=\"ui\">Home screen</span>.",
+    "and.ff": "<b>Firefox:</b> <span class=\"ui\">⋮</span> menu → <span class=\"ui\">Add to Home screen</span>.",
+    "ios.h": "iPhone and iPad",
+    "ios.note": "<b>Important:</b> on an iPhone, Safari and the app opened from its icon have separate storage. Entries made in Safari won’t move to the app — so add it to your home screen first.",
+    "ios.more": "Using Chrome on your iPhone?",
+    "ios.chrome": "That works too (iOS 16.4 and later): the <span class=\"ui\">Share</span> button by the address bar → <span class=\"ui\">Add to Home Screen</span>. If you don’t see that option, open the link in Safari.",
+    "desk.h": "On a computer?",
+    "desk.p": "JakoTako is made for phones. On your phone, open <b>jab-jab-coder.github.io/jakotako/pobierz.html?lang=en</b> and install the app there.",
+    "know.h": "Good to know",
+    "know.1": "Everything is saved on your phone only. Removing the app or clearing your browser data deletes your entries — make a backup now and then: <b>Settings → Data → Export a backup</b>.",
+    "know.2": "New phone? Export on the old one, then <b>Import a backup</b> on the new one.",
+    "know.3": "For the most reliable reminders, add them to your calendar: <b>Settings → Reminders</b>.",
+    "know.4": "The first time you open the app, a short tutorial will guide you. You can go back to it in Settings.",
+    "foot": "Something missing? Let Jacek know, seriously!",
+    "copy.2": "Copy the link to this page",
+    "tako": "Tako — a smiling pink octopus flexing its arms",
+    "sample": "Sample rating: morning, mood 6, Good, energy 5",
+    "title": "JakoTako — get the app",
+    "inapp.ios": "This link opened in a messaging app’s browser. Tap ⋯ or the share icon and choose “Open in Safari” — you can install the app from there.",
+    "copied": "Copied ✓",
+    "copy.prompt": "Copy the link:",
+  };
+  var PL = { title: document.title, copied: 'Skopiowano ✓', 'copy.prompt': 'Skopiuj link:',
+    'inapp.ios': 'Ten link otworzył się w przeglądarce komunikatora. Dotknij ⋯ lub ikonę udostępniania i wybierz „Otwórz w Safari” — stamtąd zainstalujesz aplikację.' };
+  var lang = 'pl';
+  var ATTRS = ['alt', 'aria-label'];
+  function t(k) { return (lang === 'en' ? EN : PL)[k]; }
+  function each(sel, f) { Array.prototype.forEach.call(document.querySelectorAll(sel), f); }
+  each('[data-t]', function (el) { PL[el.getAttribute('data-t')] = el.innerHTML; });
+  ATTRS.forEach(function (a) { each('[data-t-' + a + ']', function (el) { PL[el.getAttribute('data-t-' + a)] = el.getAttribute(a); }); });
+
+  function setLang(l) {
+    lang = l === 'en' ? 'en' : 'pl';
+    document.documentElement.lang = lang;
+    document.title = t('title');
+    each('[data-t]', function (el) { el.innerHTML = t(el.getAttribute('data-t')); });
+    ATTRS.forEach(function (a) { each('[data-t-' + a + ']', function (el) { el.setAttribute(a, t(el.getAttribute('data-t-' + a))); }); });
+    each('.lang', function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-lang') === lang)); });
+    if (inApp && isIOS) document.getElementById('inapp-text').textContent = t('inapp.ios');
+    // aplikacja otworzy się w tym samym języku (UK; US można wybrać na pierwszym ekranie samouczka)
+    document.getElementById('open-app').href = lang === 'en' ? './?lang=en-GB' : './';
+    var oc = document.getElementById('open-chrome');
+    if (inApp && isAndroid) oc.href = 'intent://' + location.host + location.pathname + (lang === 'en' ? '?lang=en' : '') + '#Intent;scheme=https;package=com.android.chrome;end';
+  }
+  function pickLang(l) {
+    setLang(l);
+    history.replaceState(null, '', location.pathname + (lang === 'en' ? '?lang=en' : '') + location.hash);   // skopiowany link otworzy się w tym języku
+  }
 
   // Twój telefon na górze i wyróżniony
   var mine = isIOS ? 'p-ios' : isAndroid ? 'p-android' : null;
@@ -265,24 +346,21 @@
   if (inApp) {
     document.getElementById('inapp').hidden = false;
     if (isAndroid) {
-      var oc = document.getElementById('open-chrome');
-      oc.href = 'intent://' + location.host + location.pathname + '#Intent;scheme=https;package=com.android.chrome;end';
-      oc.hidden = false;
-    } else if (isIOS) {
-      document.getElementById('inapp-text').textContent =
-        'Ten link otworzył się w przeglądarce komunikatora. Dotknij ⋯ lub ikonę udostępniania i wybierz „Otwórz w Safari” — stamtąd zainstalujesz aplikację.';
+      document.getElementById('open-chrome').hidden = false;
     }
   }
 
   function copy(btn) {
     var url = location.href.split('#')[0];
-    var done = function () { var t = btn.textContent; btn.textContent = 'Skopiowano ✓'; setTimeout(function () { btn.textContent = t; }, 1800); };
-    var fallback = function () { window.prompt ? window.prompt('Skopiuj link:', url) : null; };
+    var done = function () { var key = btn.getAttribute('data-t'); btn.textContent = t('copied'); setTimeout(function () { btn.textContent = t(key); }, 1800); };
+    var fallback = function () { window.prompt ? window.prompt(t('copy.prompt'), url) : null; };
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(done, fallback);
     else fallback();
   }
   document.getElementById('copy-1').addEventListener('click', function () { copy(this); });
   document.getElementById('copy-2').addEventListener('click', function () { copy(this); });
+  each('.lang', function (b) { b.addEventListener('click', function () { pickLang(b.getAttribute('data-lang')); }); });
+  setLang(/[?&]lang=en/i.test(location.search) ? 'en' : 'pl');
 })();
 </script>
 </body>

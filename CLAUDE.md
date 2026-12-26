@@ -25,7 +25,8 @@ Przy rozbieżności z kodem źródłem prawdy jest kod i testy — wtedy popraw 
 
 - Repo: `github.com/jab-jab-coder/jakotako`, gałąź `main` = produkcja.
 - Hosting: GitHub Pages → https://jab-jab-coder.github.io/jakotako/ (publikacja automatyczna po merge do `main`).
-- `pobierz.html` — strona do wysyłania znajomym (opis + instrukcja instalacji). Celowo poza powłoką offline w `sw.js`.
+- `pobierz.html` — strona do wysyłania znajomym (opis + instrukcja instalacji), Polski / English (`?lang=en`):
+  polski w HTML (`data-t`), angielski w `EN` w skrypcie strony; każda zmiana tekstu w obu miejscach. Celowo poza powłoką offline w `sw.js`.
 - Ta sama domena (`jab-jab-coder.github.io`) obsługuje też inne aplikacje autora. Dlatego wszystko, co jest wspólne
   dla domeny, ma prefiks `jt`: klucze localStorage `jt.*`, cache `jt-vNN` i `jt-state`, tagi powiadomień `jt-mood-*`.
   Service worker kasuje tylko własne stare cache (`jt-v*`). Nigdy `localStorage.clear()` ani kasowanie cudzych cache.
@@ -110,7 +111,7 @@ gałąź → commit (testy przed każdym commitem) → push (GitHub Actions „T
 - Nowe **pole w zapisywanym obiekcie**: `FIELDS` w `tests/contract.test.mjs` + opis formatu w `README.md`.
 - Zmiana tekstu lub HTML widoku: `tests/i18n-snapshot.test.mjs` porównuje sceny (`tests/scenes.mjs`) z zapisem. Nowy ekran lub komunikat
   dopisz do scen; zamierzoną zmianę zapisz przez `AKTUALIZUJ=1` (`tests/README.md`) i opisz w PR.
-- Testy nie obejmują wyglądu, wykresów SVG, service workera ani telefonu — do tego jest kopia testowa.
+- Testy nie obejmują wyglądu, wykresów SVG, trybu offline service workera ani telefonu — do tego jest kopia testowa.
 
 ## Dane — zasady nienaruszalne
 

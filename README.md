@@ -4,6 +4,16 @@ Aplikacja do oceny samopoczucia i energii 3× dziennie (rano, popołudnie, wiecz
 (*energy accounting*), lekami i wykresami tygodniowymi i miesięcznymi. Działa offline, instaluje się na telefonie
 jak zwykła aplikacja. Bez backendu i bez zależności — czysty HTML/CSS/JS.
 
+## In English
+
+JakoTako (Polish for “so-so”) is a free phone app for rating your mood and energy three times a day, with energy accounting,
+a meds diary and weekly and monthly charts. No account, no server: your data stays on your phone, and the app works offline.
+
+- **Install:** open https://jab-jab-coder.github.io/jakotako/pobierz.html?lang=en on your phone and follow the steps.
+- **Language:** choose English (UK) or English (US) on the first tutorial screen, or later in Settings → Language
+  (in Polish: *Ustawienia → Język*).
+- **Backups** work across languages. The rest of this README is in Polish.
+
 ## Struktura
 
 | Plik | Rola |
@@ -52,7 +62,7 @@ Ustawienia z pliku nie są przywracane.
 
 ## Strona do wysyłania znajomym
 
-`pobierz.html` (https://jab-jab-coder.github.io/jakotako/pobierz.html) — krótki opis aplikacji, przycisk „Otwórz aplikację” i instrukcja instalacji dla Androida i iPhone'a (wykrywa telefon i pokazuje jego instrukcję pierwszą). Wykrywa też przeglądarki komunikatorów (Messenger, Instagram…) i prosi o otwarcie w Chrome/Safari. Strona nie należy do powłoki aplikacji w `sw.js`.
+`pobierz.html` (https://jab-jab-coder.github.io/jakotako/pobierz.html) — krótki opis aplikacji, przycisk „Otwórz aplikację” i instrukcja instalacji dla Androida i iPhone'a (wykrywa telefon i pokazuje jego instrukcję pierwszą). Wykrywa też przeglądarki komunikatorów (Messenger, Instagram…) i prosi o otwarcie w Chrome/Safari. Ma przełącznik Polski / English; link `pobierz.html?lang=en` otwiera ją po angielsku, a „Open the app” uruchamia aplikację po angielsku. Strona nie należy do powłoki aplikacji w `sw.js`.
 
 ## Testy
 
