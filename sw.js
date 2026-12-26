@@ -1,5 +1,5 @@
 /* Service worker: tryb offline + przypomnienia (periodic background sync) */
-const VERSION = 'jt-v10';
+const VERSION = 'jt-v11';
 const STATE_CACHE = 'jt-state';
 const SHELL = [
   './',
@@ -10,6 +10,7 @@ const SHELL = [
   './i18n/en-US.js',
   './i18n/i18n.js',
   './compliments.js',
+  './compliments.en.js',
   './energy.js',
   './meds.js',
   './tutorial.js',

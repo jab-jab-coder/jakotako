@@ -334,9 +334,9 @@ export async function scenes(lang) {
     await says(a, 'toast/usunieto-dane', () => a.click('wipe'));
     a.ls.quota = 0;
     await says(a, 'toast/pelna-pamiec', () => a.call('store', 'jt.settings.v1', {}));
-    put('komplementy/ogolne', a.run('JSON.stringify(COMPLIMENTS)'));
-    put('komplementy/czynnosci', a.run('JSON.stringify(COMPLIMENTS_BY_ACTIVITY)'));
-    put('komplementy/kategorie', a.run('JSON.stringify(COMPLIMENTS_BY_CATEGORY)'));
+    put('komplementy/ogolne', a.run('JSON.stringify(complLists().general)'));
+    put('komplementy/czynnosci', a.run('JSON.stringify(complLists().byTpl)'));
+    put('komplementy/kategorie', a.run('JSON.stringify(complLists().byCat)'));
   }
   return out;
 }

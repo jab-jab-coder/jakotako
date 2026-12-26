@@ -10,7 +10,7 @@
 // ready: teksty kompletne — język jest na liście do wyboru.
 const LOCALES = {
   'pl':    { lang: 'pl', intl: 'pl-PL', weekStart: 1, hour12: false, ready: true, label: 'Polski', hint: 'tydzień od poniedziałku, 24 h' },
-  'en-GB': { lang: 'en', intl: 'en-GB', weekStart: 1, hour12: false, ready: false, label: 'English (UK)', hint: 'week starts on Monday, 24-hour clock' },
+  'en-GB': { lang: 'en', intl: 'en-GB', weekStart: 1, hour12: false, ready: true, label: 'English (UK)', hint: 'week starts on Monday, 24-hour clock' },
   'en-US': { lang: 'en', intl: 'en-US', weekStart: 0, hour12: true, ready: false, label: 'English (US)', hint: 'week starts on Sunday, AM/PM' },
 };
 let REGION = 'pl';

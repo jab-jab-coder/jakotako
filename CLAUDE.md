@@ -8,7 +8,7 @@ Przy rozbieżności z kodem źródłem prawdy jest kod i testy — wtedy popraw 
 - Właściciel: Jacek (product owner, wcześniej 15 lat programista). Komunikacja po polsku, zwięźle, rzeczowo.
 - Cel: prosta, szybka PWA na telefon do oceny nastroju i energii 3× dziennie, zarządzania energią
   metodą „energy accounting” i śledzenia leków — z myślą o osobach neuroatypowych (ADHD, autyzm).
-- Interfejs: dziś polski. Wersje Polski / English (UK) / English (US) — plan i decyzje w `docs/i18n.md`;
+- Interfejs: wersje Polski (domyślna) / English (UK) / English (US); do wyboru są te z `ready: true` w `LOCALES`. Plan i decyzje w `docs/i18n.md`;
   nie wychodź poza ten plan bez decyzji autora.
 - Ton tekstów: ciepły, nieoceniający; dopuszczalny luźny/kolokwialny język (decyzja autora), także po angielsku.
 
@@ -17,7 +17,7 @@ Przy rozbieżności z kodem źródłem prawdy jest kod i testy — wtedy popraw 
 - Brak numerów telefonów pomocowych i komunikatów kryzysowych w aplikacji.
 - Skala nastroju 1–10 z opisami autora (`mood.1`–`mood.10`) i skala energii 1–10 z hasłami autora (`energyLevel.1`–`energyLevel.10`):
   słowniki `i18n/*.js`; emotki i ładunek baterii — `MOODS`, `ENERGIES` w `app.js`.
-- Komplementy losowe, lista w `compliments.js`, edytowalna niezależnie od kodu.
+- Komplementy losowe, lista w `compliments.js` (angielska: `compliments.en.js`), edytowalna niezależnie od kodu.
 - Zachowanie importu opisane jako „do decyzji” (sekcja „Dane”) zostaje, dopóki autor nie zdecyduje inaczej.
 - Bez gier, ukrytych ekranów, stopera i ćwiczeń oddechowych.
 
@@ -79,7 +79,7 @@ gałąź → commit (testy przed każdym commitem) → push (GitHub Actions „T
 | `energy.js` | moduł Energia (energy accounting, plan, badania, strategie) |
 | `meds.js` | moduł Leki (format danych opisany na początku pliku) |
 | `tutorial.js` | samouczek „Pierwsze kroki” |
-| `compliments.js` | słownik komplementów |
+| `compliments.js`, `compliments.en.js` | słowniki komplementów: polski, angielski (te same klucze `tpl` i kategorii) |
 | `sw.js` | offline (stale-while-revalidate) + przypomnienia (periodic background sync) |
 | `manifest.webmanifest` | instalacja, ikony |
 | `pobierz.html` | strona instalacji dla znajomych |
@@ -88,7 +88,7 @@ gałąź → commit (testy przed każdym commitem) → push (GitHub Actions „T
 | `tests/`, `.github/workflows/testy.yml` | testy i CI |
 
 - **Kolejność skryptów** (wszystkie `defer`, wspólny zakres globalny):
-  `i18n/pl.js → i18n/en.js → i18n/en-US.js → i18n/i18n.js → compliments.js → energy.js → meds.js → tutorial.js → app.js`.
+  `i18n/pl.js → i18n/en.js → i18n/en-US.js → i18n/i18n.js → compliments.js → compliments.en.js → energy.js → meds.js → tutorial.js → app.js`.
   `app.js` na końcu wywołuje m.in. `energyInit()`, `medsInit()`, `navInit()`, `tutMaybeStart()`.
 - **Nowy plik JS aplikacji** dopisz w 4 miejscach: `index.html` (kolejność), `SHELL` w `sw.js`,
   `APP_FILES` w `tests/harness.mjs`, `APP` w `tests/pokrycie.mjs`. Nowy plik statyczny (CSS, ikona) — do `SHELL`.

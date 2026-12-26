@@ -153,7 +153,7 @@
   ]
  },
  "pusty/settings": {
-  "html": "b66f4dc16d49911c",
+  "html": "3d3392f5987d2828",
   "text": [
    "Aplikacja",
    "Ustawienia",
@@ -167,6 +167,7 @@
    "Język i region",
    "tydzień od poniedziałku, 24 h",
    "Polski",
+   "English (UK)",
    "Pory dnia",
    "Pasek doby od 00:00: przeciągnij uchwyt, żeby zmienić godzinę",
    "Rano od 00:00 (początek doby)",
@@ -2310,7 +2311,7 @@
   ]
  },
  "pelny/settings": {
-  "html": "fbcffcbb863ecf5c",
+  "html": "8fa1cc7d64c60334",
   "text": [
    "Aplikacja",
    "Ustawienia",
@@ -2324,6 +2325,7 @@
    "Język i region",
    "tydzień od poniedziałku, 24 h",
    "Polski",
+   "English (UK)",
    "Pory dnia",
    "Pasek doby od 00:00: przeciągnij uchwyt, żeby zmienić godzinę",
    "Rano od 00:00 (początek doby)",
@@ -5412,7 +5414,7 @@
   ]
  },
  "ustawienia/wlasne-okna": {
-  "html": "1ad8d62100193ca4",
+  "html": "4ee91107a00302eb",
   "text": [
    "Aplikacja",
    "Ustawienia",
@@ -5426,6 +5428,7 @@
    "Język i region",
    "tydzień od poniedziałku, 24 h",
    "Polski",
+   "English (UK)",
    "Pory dnia",
    "Pasek doby od 04:00: przeciągnij uchwyt, żeby zmienić godzinę",
    "Rano od 04:00 (początek doby)",
@@ -5517,7 +5520,7 @@
   ]
  },
  "ustawienia/instalacja": {
-  "html": "cf0fbeba0379191d",
+  "html": "5b7da1dadb5cd790",
   "text": [
    "Aplikacja",
    "Ustawienia",
@@ -5531,6 +5534,7 @@
    "Język i region",
    "tydzień od poniedziałku, 24 h",
    "Polski",
+   "English (UK)",
    "Pory dnia",
    "Pasek doby od 04:00: przeciągnij uchwyt, żeby zmienić godzinę",
    "Rano od 04:00 (początek doby)",

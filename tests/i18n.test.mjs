@@ -3,7 +3,7 @@ import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { richStorage } from './scenes.mjs';
+import { richStorage, scenes } from './scenes.mjs';
 import { texts } from './teksty.mjs';
 import { boot, plain, ROOT, APP_FILES, dayKey, DEFAULT_NOW } from './harness.mjs';
 
@@ -276,5 +276,72 @@ describe('pliki', () => {
     const shell = [...src('sw.js').match(/const SHELL = \[([\s\S]*?)\]/)[1].matchAll(/'\.\/([^']*)'/g)].map(m => m[1]).filter(Boolean);
     assert.deepEqual(APP_FILES.filter(f => !shell.includes(f)), [], 'brak w SHELL');
     assert.deepEqual(shell.filter(f => !fs.existsSync(path.join(ROOT, f))), [], 'SHELL wskazuje nieistniejący plik');
+  });
+});
+
+describe('angielski na każdym ekranie', () => {
+  // Teksty, które w danych testowych wpisał „użytkownik”, oraz nazwy własne — nie są tłumaczone.
+  const USER = ['Układanie klocków', 'Usunięta czynność', 'Dojazd autem', 'Słuchawki w sklepie', 'Przerwa co godzinę pracy', 'Lek poranny', 'Doraźny',
+    'Zakończony', 'po śniadaniu', 'Poranne', 'Lek testowy', 'Pusty', 'Herbata', 'Test', 'tabl.', 'kaps.', 'Polski', 'Nastrój', 'Jacek'];
+  // Sceny czekające na krok 8 (kalendarz, CSV).
+  const LATER = ['pobrane/ics', 'pobrane/csv'];
+  const clean = t => USER.reduce((s, u) => s.replaceAll(u, ''), t.replace(/\S+@\S+/g, ''));   // bez adresu e-mail
+  const same = new Set(['min', 'JakoTako', 'Medikinet', 'CBI', 'AB', 'CSV', 'mg', 'Status', 'shutdown', 'English', 'UK', 'US']);   // to samo słowo w obu językach
+
+  for (const lang of Object.keys(plain(boot().g('LOCALES'))).filter(l => l !== 'pl' && boot().g(`LOCALES['${l}'].ready`))) {
+    test(`${lang}: żadnego polskiego tekstu ani brakującego klucza`, async () => {
+      const warns = [], w = console.warn;
+      console.warn = m => warns.push(m);
+      let en, pl;
+      try { en = await scenes(lang); pl = await scenes(); } finally { console.warn = w; }
+      assert.deepEqual(warns, []);
+      assert.deepEqual(Object.keys(en), Object.keys(pl));
+      const bad = [];
+      for (const [name, html] of Object.entries(en)) {
+        if (LATER.includes(name)) continue;
+        const polish = new Set(texts(pl[name]).map(clean));
+        for (const raw of texts(html)) {
+          const t = clean(raw), words = t.match(/\p{L}{2,}/gu) || [];
+          if (/[ąćęłńóśźżĄĆĘŁŃÓŚŹŻ„]/.test(t)) bad.push(`${name}: ${raw}`);
+          else if (words.some(x => !same.has(x)) && polish.has(t)) bad.push(`${name}: jak po polsku: ${raw}`);
+          if (/undefined|NaN|\{\w+\}|\b(?:energy|meds|today|settings|slots|tut)\.\w+\.\w+/.test(raw)) bad.push(`${name}: surowy klucz lub parametr: ${raw}`);
+        }
+      }
+      assert.deepEqual([...new Set(bad)], []);
+    });
+  }
+
+  test('ankiety: te same odpowiedzi dają ten sam wynik w każdym języku', async () => {
+    const run = async lang => {
+      const app = phone(lang), out = [];
+      for (const type of ['cbi', 'aut']) for (const a of [[100, 75, 50, 25, 0, 100], [0, 0, 0, 0, 0, 25], [75, 75, 75, 75, 75, 75]]) {
+        app.run(`eui.survey = { type: '${type}', answers: ${JSON.stringify(a)} }`);
+        await app.click('sv-submit');
+        const s = app.stored('jt.surveys.v1').at(-1); out.push([s.type, s.answers, s.score]);
+      }
+      return out;
+    };
+    const pl = await run('pl');
+    for (const l of ['en-GB', 'en-US']) assert.deepEqual(await run(l), pl);
+  });
+
+  test('komplementy: te same czynności i kategorie co po polsku, każda lista niepusta i poprawna', () => {
+    const app = boot();
+    const en = plain(app.g('COMPLIMENTS_EN'));
+    assert.deepEqual(Object.keys(en.byActivity).sort(), Object.keys(plain(app.g('COMPLIMENTS_BY_ACTIVITY'))).sort());
+    assert.deepEqual(Object.keys(en.byCategory).sort(), Object.keys(plain(app.g('COMPLIMENTS_BY_CATEGORY'))).sort());
+    for (const list of [en.general, ...Object.values(en.byActivity), ...Object.values(en.byCategory)]) {
+      assert.ok(list.length);
+      for (const c of list) assert.ok(c.length === 2 && c.every(x => typeof x === 'string' && x), JSON.stringify(c));
+    }
+  });
+
+  test('nazwy z podstawowej listy mieszczą się w limicie importu (60 znaków) i są różne', () => {
+    const d = dict();
+    for (const l of ['pl', 'en']) {
+      const names = Object.entries(d[l]).filter(([k]) => k.startsWith('tpl.')).map(([, v]) => v);
+      assert.equal(new Set(names).size, 23);
+      assert.ok(names.every(n => n.length <= 60));
+    }
   });
 });
