@@ -198,6 +198,24 @@ I18N.en = {
   'notif.denied': 'Notifications aren’t allowed',
   'notif.on': 'Notifications on',
 
+  /* ---------- pliki: kalendarz (.ics), wyciąg (.csv) ---------- */
+  'ics.file': 'jakotako-reminders',
+  'ics.desc': 'How are you feeling? Rate your mood: {url}',
+  'ics.alarm': 'How are you feeling?',
+  'csv.file': 'jakotako-statement',
+  'csv.date': 'date',
+  'csv.mood': 'mood_avg',
+  'csv.energy': 'energy_avg',
+  'csv.dep': 'deposits',
+  'csv.wd': 'withdrawals',
+  'csv.bal': 'balance',
+  'csv.cbi': 'cbi',
+  'csv.aut': 'autistic_burnout_self_check',
+  'csv.medsTaken': 'meds_taken',
+  'csv.medsDue': 'meds_planned',
+  'csv.medsOnTime': 'meds_on_time',
+  'csv.medsSkipped': 'meds_skipped',
+
   /* ---------- komplementy (listy: compliments.en.js) ---------- */
   'compl.show': 'Show a compliment',
   'compl.close': 'Close the compliment',

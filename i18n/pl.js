@@ -583,6 +583,24 @@ I18N.pl = {
   'notif.denied': 'Brak zgody na powiadomienia',
   'notif.on': 'Powiadomienia włączone',
 
+  /* ---------- pliki: kalendarz (.ics), wyciąg (.csv) ---------- */
+  'ics.file': 'jakotako-przypomnienia',
+  'ics.desc': 'Jak się czujesz? Oceń samopoczucie: {url}',
+  'ics.alarm': 'Jak się czujesz?',
+  'csv.file': 'jakotako-wyciag',
+  'csv.date': 'data',
+  'csv.mood': 'nastroj_sr',
+  'csv.energy': 'energia_sr',
+  'csv.dep': 'wplaty',
+  'csv.wd': 'wyplaty',
+  'csv.bal': 'saldo',
+  'csv.cbi': 'cbi',
+  'csv.aut': 'samoocena_wyp_aut',
+  'csv.medsTaken': 'leki_wziete',
+  'csv.medsDue': 'leki_zaplanowane',
+  'csv.medsOnTime': 'leki_na_czas',
+  'csv.medsSkipped': 'leki_pominiete',
+
   /* ---------- komplementy (listy: compliments.js) ---------- */
   'compl.show': 'Pokaż komplement',
   'compl.close': 'Zamknij komplement',

@@ -974,15 +974,15 @@ function statementCsv() {
   const sv = {};
   for (const s of surveys) { const k = dkey(new Date(s.t)); (sv[k] ||= {})[s.type] = s.score; }
   const withMeds = settings.meds?.share && meds.length > 0;   // leki tylko po zaznaczeniu
-  const lines = [['data', 'nastroj_sr', 'energia_sr', 'wplaty', 'wyplaty', 'saldo', 'cbi', 'samoocena_wyp_aut',
-    ...(withMeds ? ['leki_wziete', 'leki_zaplanowane', 'leki_na_czas', 'leki_pominiete'] : [])].join(';')];
+  const lines = [[...['date', 'mood', 'energy', 'dep', 'wd', 'bal', 'cbi', 'aut'].map(c => tr(`csv.${c}`)),
+    ...(withMeds ? ['medsTaken', 'medsDue', 'medsOnTime', 'medsSkipped'].map(c => tr(`csv.${c}`)) : [])].join(';')];
   for (const r of m.rows) {
     const n = v => (v == null ? '' : round1(v));
     const ms = withMeds ? medStats([r.k]) : null;
     lines.push([r.k, n(r.mood), n(r.energy), r.dep, r.wd, r.bal ?? '', sv[r.k]?.cbi ?? '', sv[r.k]?.aut ?? '',
       ...(withMeds ? (ms.due || ms.skip ? [ms.taken, ms.due, ms.ok, ms.skip] : ['', '', '', '']) : [])].join(';'));
   }
-  download(`jakotako-wyciag-${dkey(first).slice(0, 7)}.csv`, '﻿' + lines.join('\r\n'), 'text/csv');
+  download(`${tr('csv.file')}-${dkey(first).slice(0, 7)}.csv`, '﻿' + lines.join('\r\n'), 'text/csv');
 }
 
 /* ---------- udostępnianie podsumowania ---------- */

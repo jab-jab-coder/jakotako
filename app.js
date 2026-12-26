@@ -134,6 +134,14 @@ function toast(msg, html) {
 let entries = load(KEY_ENTRIES, {});
 let settings = { ...DEFAULT_SETTINGS, ...load(KEY_SETTINGS, {}) };
 settings.times = { ...DEFAULT_SETTINGS.times, ...(settings.times || {}) };
+// Link ze strony „pobierz” (?lang=en-GB) przenosi wybrany tam język — tylko nowej osobie, bez wpisów i bez wybranego języka.
+{
+  const fromLink = new URLSearchParams(location.search).get('lang');
+  if (!load(KEY_SETTINGS, {}).lang && !settings.onboarded && !Object.keys(entries).length && localesReady().includes(fromLink)) {
+    settings.lang = fromLink;
+    store(KEY_SETTINGS, settings);
+  }
+}
 setLocale(settings.lang);   // przed ui.week (początek tygodnia zależy od regionu)
 
 const getEntry = (k, s) => entries[k]?.[s] ?? null;
@@ -1709,6 +1717,7 @@ async function importData(file) {
 }
 
 /* ---------- przypomnienia w kalendarzu (.ics) ---------- */
+const icsText = s => s.replace(/[\\;,]/g, '\\$&');   // znaki specjalne w polach tekstowych iCalendar
 function downloadIcs() {
   const d = dkey(new Date()).replace(/-/g, '');
   const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
@@ -1723,15 +1732,15 @@ function downloadIcs() {
       'DURATION:PT5M',
       'RRULE:FREQ=DAILY',
       `SUMMARY:JakoTako – ${s.label}`,
-      `DESCRIPTION:Jak się czujesz? Oceń samopoczucie: ${url}`,
+      `DESCRIPTION:${icsText(tr('ics.desc', { url }))}`,
       `URL:${url}`,
       'TRANSP:TRANSPARENT',
-      'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:Jak się czujesz?', 'TRIGGER:PT0M', 'END:VALARM',
+      'BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${icsText(tr('ics.alarm'))}`, 'TRIGGER:PT0M', 'END:VALARM',
       'END:VEVENT',
     ].join('\r\n');
   });
-  const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//JakoTako//PL', 'CALSCALE:GREGORIAN', ...events, 'END:VCALENDAR'].join('\r\n');
-  download('jakotako-przypomnienia.ics', ics, 'text/calendar');
+  const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', `PRODID:-//JakoTako//${LOCALE.lang.toUpperCase()}`, 'CALSCALE:GREGORIAN', ...events, 'END:VCALENDAR'].join('\r\n');
+  download(`${tr('ics.file')}.ics`, ics, 'text/calendar');
 }
 
 /* ---------- powiadomienia ---------- */
@@ -1777,6 +1786,7 @@ async function syncState() {
     today: k,
     filled: SLOTS.filter(s => getEntry(k, s.id)).map(s => s.id),
     labels: Object.fromEntries(SLOTS.map(s => [s.id, s.label])),
+    texts: { title: tr('notif.title'), body: Object.fromEntries(SLOTS.map(s => [s.id, tr('notif.body', { slot: s.inText })])) },
     notified: load(KEY_NOTIFIED, {}),
   };
   try {
