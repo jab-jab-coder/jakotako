@@ -1,5 +1,5 @@
 /* Service worker: tryb offline + przypomnienia (periodic background sync) */
-const VERSION = 'jt-v2';
+const VERSION = 'jt-v3';
 const STATE_CACHE = 'jt-state';
 const SHELL = [
   './',
@@ -11,6 +11,7 @@ const SHELL = [
   './tutorial.js',
   './app.js',
   './manifest.webmanifest',
+  './icons/icon.svg',
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/badge-96.png',

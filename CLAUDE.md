@@ -80,7 +80,7 @@ gałąź → commit (testy przed każdym commitem) → push (GitHub Actions „T
 | `sw.js` | offline (stale-while-revalidate) + przypomnienia (periodic background sync) |
 | `manifest.webmanifest` | instalacja, ikony |
 | `pobierz.html` | strona instalacji dla znajomych |
-| `icons/` | ikony aplikacji, badge powiadomień, jednorożec (`unicorn.svg`) |
+| `icons/` | logo — ośmiornica Tako (`tako.svg`), ikona aplikacji (`icon.svg`, z niej PNG), badge powiadomień, jednorożec (`unicorn.svg`) |
 | `docs/i18n.md` | plan wersji językowych |
 | `tests/`, `.github/workflows/testy.yml` | testy i CI |
 

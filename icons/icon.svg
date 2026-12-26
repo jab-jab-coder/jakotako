@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="112" fill="#fbeeea"/>
+  <g transform="translate(-3.74 -35.06) scale(1.08)">
+  <defs>
+    <g id="bok">
+      <!-- cień między ramionami dolnymi -->
+      <path fill="#c5727f" d="M146 388 L190 325 L241 325 L241 404 Q235 404 229 409 L200 400 L171 398 Q162 389 146 390 Z"/>
+      <!-- ramiona dolne -->
+      <path fill="#e3a3ac" d="M168 306 C152 334 128 341 108 343 C91 345 82 357 84 371 C86 391 103 400 123 398 C162 394 192 366 204 331 L240 300 Z"/>
+      <path fill="#e3a3ac" d="M203 331 C196 356 182 374 169 389 C156 406 168 427 195 427 C220 427 231 411 235 390 C239 370 241 352 241 334 L241 290 Z"/>
+      <!-- napięte ramię -->
+      <path fill="#e3a3ac" d="M168 312 C146 336 118 341 95 334 C60 323 39 296 39 264 C39 228 62 198 93 197 C106 197 114 205 114 216 C114 228 105 235 95 235 C90 235 86 233 82 230 C88 241 91 251 93 262 C120 250 146 264 160 292 L175 270 L190 300 Z"/>
+      <path fill="#c5727f" d="M46 295 C70 322 125 328 166 311 C147 337 118 342 95 334 C73 327 55 313 46 295 Z"/>
+      <path fill="#c5727f" d="M78 278 C96 246 146 250 159 293 C142 263 107 255 78 278 Z"/>
+      <path fill="#c5727f" d="M80 227 C88 236 104 236 111 224 C109 231 102 235 95 235 C90 235 86 234 82 231 Z"/>
+    </g>
+  </defs>
+  <use xlink:href="#bok" href="#bok"/>
+  <use xlink:href="#bok" href="#bok" transform="matrix(-1 0 0 1 481 0)"/>
+  <!-- głowa i tułów -->
+  <path fill="#e3a3ac" d="M240.5 112 C303 112 353 160 353 220 C353 250 343 272 323 293 C314 300 312 304 317 314 L278 333 L241 336 L203 333 L164 314 C169 304 167 300 158 293 C138 272 128 250 128 220 C128 160 178 112 240.5 112 Z"/>
+  <!-- buzia -->
+  <circle cx="170" cy="251" r="16" fill="#f4a9a5"/>
+  <circle cx="315" cy="238" r="16" fill="#f4a9a5"/>
+  <g fill="none" stroke="#44202f" stroke-width="7" stroke-linecap="round">
+    <path d="M171 217 C176 232 203 232 207 212"/>
+    <path d="M280 207 C286 221 313 220 316 200"/>
+    <path d="M223 237 C232 247 256 246 264 234"/>
+  </g>
+  </g>
+</svg>
