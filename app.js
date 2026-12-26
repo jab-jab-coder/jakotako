@@ -39,12 +39,13 @@ const startOfMonth = d => new Date(d.getFullYear(), d.getMonth(), 1);
 const daysInMonth = d => new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
 const fmt = fmtDate;   // data w wybranym języku (i18n/i18n.js)
 const hhmm = ts => { const d = new Date(ts); return `${pad2(d.getHours())}:${pad2(d.getMinutes())}`; };
+const showTime = ts => fmtHM(hhmm(ts));   // godzina DO WYŚWIETLENIA (14:30 / 2:30 PM); do danych i pól formularza zawsze hhmm()
 const minutesOf = t => { const [h, m] = t.split(':').map(Number); return h * 60 + m; };
 const nowMinutes = () => { const n = new Date(); return n.getHours() * 60 + n.getMinutes(); };
 const capital = s => s.charAt(0).toUpperCase() + s.slice(1);
 // Dymek po dotknięciu kreski „teraz” na osi doby: „Sobota, 31-10-2026, 14:52. Miłego dnia!”
 const nowText = (d = new Date()) => tr('today.now', {
-  dow: capital(fmt(d, { weekday: 'long' })), date: REGION === 'pl' ? `${pad2(d.getDate())}-${pad2(d.getMonth() + 1)}-${d.getFullYear()}` : fmt(d, { day: 'numeric', month: 'long', year: 'numeric' }), time: hhmm(d) });
+  dow: capital(fmt(d, { weekday: 'long' })), date: REGION === 'pl' ? `${pad2(d.getDate())}-${pad2(d.getMonth() + 1)}-${d.getFullYear()}` : fmt(d, { day: 'numeric', month: 'long', year: 'numeric' }), time: showTime(d) });
 // Dymek stoi tuż obok klikniętej kreski (w tym samym odcinku osi); ponowne dotknięcie lub 4 s — znika
 let nowTipTimer;
 function nowTipToggle(btn) {
@@ -214,7 +215,10 @@ const WIN_MIN = 60;          // minimalna długość okna
 const DAY_MIN = 1440;
 const isHHMM = s => typeof s === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(s);
 const clockMin = m => { const c = ((m % DAY_MIN) + DAY_MIN) % DAY_MIN; return `${pad2(Math.floor(c / 60))}:${pad2(c % 60)}`; };
-const fmtSlotMin = m => m === DAY_MIN ? '24:00' : clockMin(m);
+// Do wyświetlania: pełna godzina, koniec okna (24:00 / midnight), krótka forma na osie
+const showMin = m => fmtHM(clockMin(m));
+const fmtSlotMin = m => m === DAY_MIN ? tr('slots.midnight') : showMin(m);
+const axisMin = m => fmtHMShort(clockMin(m));
 // Początek doby aplikacji w minutach od północy (0 = jak dotąd, o północy).
 const dayStartMin = () => (isHHMM(settings.dayStart) ? minutesOf(settings.dayStart) : 0);
 // Godzina zegarowa → minuta doby aplikacji (godziny przed początkiem doby należą do jej końca).
@@ -272,7 +276,7 @@ function renderToday() {
         <div class="eyebrow">${isToday ? tr('common.today') : esc(fmt(ui.day, { weekday: 'long' }))}</div>
         <h1>${esc(fmt(ui.day, { day: 'numeric', month: 'long' }))}</h1>`)}
     ${energyOn() ? balanceChipHtml(key) : ''}
-    <div class="tl" role="group" aria-label="${tr('today.axis', { from: clockMin(dayStartMin()), to: clockMin(dayStartMin()) })}">
+    <div class="tl" role="group" aria-label="${tr('today.axis', { from: showMin(dayStartMin()), to: showMin(dayStartMin()) })}">
       ${SLOTS.map((s, i) => `<div class="tl-row">
         ${dayRailSeg(s, i, key, isToday)}
         <div class="tl-card">${(s.id !== cur && !ui.open[`${key}|${s.id}`])
@@ -318,18 +322,18 @@ function dayRailSeg(sl, i, key, isToday) {
   };
   const e = getEntry(key, sl.id);
   const m = entryMin(e?.t) ?? logMin(minutesOf(settings.times[sl.id]), b.s);
-  const lab = e ? tr(e.t ? 'today.dot.entryAt' : 'today.dot.entry', { slot: sl.label, time: hhmm(e.t) })
-    : tr('today.dot.plan', { slot: sl.label, time: settings.times[sl.id] });
+  const lab = e ? tr(e.t ? 'today.dot.entryAt' : 'today.dot.entry', { slot: sl.label, time: e.t ? showTime(e.t) : '' })
+    : tr('today.dot.plan', { slot: sl.label, time: fmtHM(settings.times[sl.id]) });
   const nowM = logMin(nowMinutes(), b.s);
   const open = !!ui.open[`${key}|${sl.id}`];
   const first = i === 0, last = i === SLOTS.length - 1;
   return `<div class="tl-seg${first ? ' first' : ''}${last ? ' last' : ''}" style="--c:var(--c-${sl.id})">
     <i class="tl-line" aria-hidden="true"></i>
     ${isToday && nowM >= f && nowM < t ? `<button class="tl-now" style="top:${pct(nowM)}" data-act="now-time" aria-label="${tr('today.nowLabel')}"></button>` : ''}
-    <span class="tl-hr${first ? ' edge' : ''}" style="top:0">${clockMin(f)}</span>
-    ${last ? `<span class="tl-hr edge" style="top:100%">${clockMin(b.s)}</span>` : ''}
+    <span class="tl-hr${first ? ' edge' : ''}" style="top:0">${axisMin(f)}</span>
+    ${last ? `<span class="tl-hr edge" style="top:100%">${axisMin(b.s)}</span>` : ''}
     ${medsOn() ? medRailTimes(key, sl.id).map(x => `<span class="tl-pill${x.done ? ' done' : ''}" style="top:${pct(logMin(minutesOf(x.s), b.s))}"
-      title="${tr(x.done ? 'today.pill.done' : 'today.pill', { time: x.s })}" aria-hidden="true">💊</span>`).join('') : ''}
+      title="${tr(x.done ? 'today.pill.done' : 'today.pill', { time: fmtHM(x.s) })}" aria-hidden="true">💊</span>`).join('') : ''}
     <button class="tl-dot${e ? ' on' : ''}" style="top:${pct(m)}" data-act="slot-dot" data-key="${key}" data-slot="${sl.id}"
       aria-label="${esc(tr(open ? 'today.dot.close' : 'today.dot.open', { what: lab }))}" title="${esc(lab)}"></button>
   </div>`;
@@ -348,7 +352,7 @@ function slotCompact(s, key) {
     <button class="card slot-compact ${e ? 'filled' : 'empty'}" data-act="slot-open" data-key="${key}" data-slot="${s.id}"
             aria-label="${esc(aria)}">
       <span class="slot-icon" aria-hidden="true">${s.icon}</span>
-      <span class="c-name">${s.label}<small>${e ? tr('today.at', { time: hhmm(e.t) }) : tr('today.about', { time: settings.times[s.id] })}</small></span>
+      <span class="c-name">${s.label}<small>${e ? tr('today.at', { time: showTime(e.t) }) : tr('today.about', { time: fmtHM(settings.times[s.id]) })}</small></span>
       ${vals}
       <span class="c-chev" aria-hidden="true">⌄</span>
     </button>`;
@@ -367,7 +371,7 @@ function slotCard(s, key, isNow, collapsible = false) {
   const dirty = (ui.drafts[dk] != null && ui.drafts[dk] !== e?.v)
     || (ui.drafts[`${dk}|e`] != null && ui.drafts[`${dk}|e`] !== e?.e);
   const im = idleM ? ' idle' : '', ie = idleE ? ' idle' : '';
-  const sub = e ? tr('today.savedAt', { time: hhmm(e.t) }) : tr('today.about', { time: settings.times[s.id] });
+  const sub = e ? tr('today.savedAt', { time: showTime(e.t) }) : tr('today.about', { time: fmtHM(settings.times[s.id]) });
   const badge = e ? `<span class="check" aria-label="${tr('common.saved')}">✓</span>`
     : isNow ? `<span class="pill">${tr('common.now')}</span>` : '';
   const btn = e ? (dirty ? tr('common.update') : tr('common.savedTick')) : tr('common.save');
@@ -757,7 +761,7 @@ function barModel() {
 const pdHandleMin = (M, id) => (id === 'ds-l' ? M.s : id === 'ds-r' ? M.s + DAY_MIN
   : id === 'win-afternoon' ? M.a : id === 'win-evening' ? M.e : M.t[id.slice(2)]);
 function pdHandleLabel(id, m) {
-  const t = clockMin(m);
+  const t = showMin(m);
   if (id === 'ds-l' || id === 'ds-r') return tr('slots.h.dayStart', { time: t });
   if (id.startsWith('win-')) return tr('slots.h.from', { slot: SLOTS.find(x => x.id === id.slice(4)).label, time: t });
   return tr('slots.h.entry', { slot: SLOTS.find(x => x.id === id.slice(2)).label, time: t });
@@ -813,16 +817,16 @@ function dayBarInner(M) {
   });
   // podpisy: nad paskiem godziny „od”, pod paskiem godziny wpisu
   s += pdLabels([
-    { id: 'win-afternoon', x: x(M.a), t: clockMin(M.a), bold: true },
-    { id: 'win-evening', x: x(M.e), t: clockMin(M.e), bold: true },
-    ...(onAxis(M.s) ? [{ id: 'ds-l', x: x(M.s), t: clockMin(M.s), bold: true }] : []),
-    ...(onAxis(M.s + DAY_MIN) ? [{ id: 'ds-r', x: x(M.s + DAY_MIN), t: clockMin(M.s), bold: true }] : []),
+    { id: 'win-afternoon', x: x(M.a), t: axisMin(M.a), bold: true },
+    { id: 'win-evening', x: x(M.e), t: axisMin(M.e), bold: true },
+    ...(onAxis(M.s) ? [{ id: 'ds-l', x: x(M.s), t: axisMin(M.s), bold: true }] : []),
+    ...(onAxis(M.s + DAY_MIN) ? [{ id: 'ds-r', x: x(M.s + DAY_MIN), t: axisMin(M.s), bold: true }] : []),
   ], 11, M.drag);
-  s += pdLabels(SLOTS.map(sl => ({ id: `t-${sl.id}`, x: x(M.t[sl.id]), t: clockMin(M.t[sl.id]) })), PD.BY + PD.BH + 25, M.drag);
+  s += pdLabels(SLOTS.map(sl => ({ id: `t-${sl.id}`, x: x(M.t[sl.id]), t: axisMin(M.t[sl.id]) })), PD.BY + PD.BH + 25, M.drag);
   return s;
 }
 function dayBarSvg(M = barModel()) {
-  return `<svg class="pd-bar" viewBox="0 0 ${PD.W} 72" aria-label="${tr('slots.bar', { time: clockMin(M.axis) })}">${dayBarInner(M)}</svg>`;
+  return `<svg class="pd-bar" viewBox="0 0 ${PD.W} 72" aria-label="${tr('slots.bar', { time: showMin(M.axis) })}">${dayBarInner(M)}</svg>`;
 }
 
 function slotsCardHtml() {
@@ -831,7 +835,7 @@ function slotsCardHtml() {
   const warns = SLOTS.filter(s => {
     const m = logMin(minutesOf(settings.times[s.id])), [f, t] = win[s.id];
     return m < f || m >= t;
-  }).map(s => `<p class="warn">${tr('slots.warn', { slot: s.inText, time: settings.times[s.id] })}</p>`);
+  }).map(s => `<p class="warn">${tr('slots.warn', { slot: s.inText, time: fmtHM(settings.times[s.id]) })}</p>`);
   return `
     <div class="card" id="slots-card" data-sec="Pory dnia">
       <h3>${tr('slots.title')}</h3>
@@ -840,7 +844,7 @@ function slotsCardHtml() {
         const [f, t] = win[s.id];
         return `
         <div class="pd-row">
-          <div class="pd-name">${s.icon} ${s.label}<small>${tr('slots.window', { from: clockMin(f), to: fmtSlotMin(t) })}</small></div>
+          <div class="pd-name">${s.icon} ${s.label}<small>${tr('slots.window', { from: showMin(f), to: fmtSlotMin(t) })}</small></div>
           <div class="pd-ins">
             <label class="pd-in"><small>${tr('slots.from')}</small>${s.id === 'morning'
               ? `<input type="time" data-day-start value="${clockMin(b.s)}" aria-label="${tr('slots.aria.dayStart')}">`
@@ -852,7 +856,7 @@ function slotsCardHtml() {
       ${warns.join('')}
       <p class="note">${tr(b.auto ? 'slots.auto' : 'slots.own')}${slotsUndo.length ? ` <button class="pd-link" data-act="slots-undo">${tr('slots.undo')}</button>` : ''}</p>
       <p class="note">${tr('slots.note')}</p>
-      <p class="note">${b.s ? tr('slots.day.late', { time: clockMin(b.s) }) : tr('slots.day.midnight', { a: '04:00', b: '01:00' })}</p>
+      <p class="note">${b.s ? tr('slots.day.late', { time: showMin(b.s) }) : tr('slots.day.midnight', { a: fmtHM('04:00'), b: fmtHM('01:00') })}</p>
     </div>`;
 }
 function refreshSlotsCard() {

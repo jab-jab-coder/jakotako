@@ -93,6 +93,7 @@ gałąź → commit (testy przed każdym commitem) → push (GitHub Actions „T
   `APP_FILES` w `tests/harness.mjs`, `APP` w `tests/pokrycie.mjs`. Nowy plik statyczny (CSS, ikona) — do `SHELL`.
 - **Teksty:** nowy tekst dla użytkownika to klucz w `i18n/pl.js` i `i18n/en.js` (różnica amerykańska w `en-US.js`), w kodzie `tr('obszar.klucz')`
   albo `trn()` przy liczbie. Pilnuje `tests/i18n.test.mjs`. Karta Ustawień ma stałe `data-sec` (niezależne od języka).
+- **Godziny:** dane i pola `<input type="time">` zawsze `HH:MM` (`hhmm()`, `clockMin()`); na ekran `showTime()`, `showMin()`, `fmtHM()`, na osie `axisMin()`.
 - **UI:** każdy widok to `renderX()` budujące HTML. Zdarzenia delegowane na `document` w `app.js`
   (`click`/`input`/`change`) przez atrybuty `data-act` — nowe akcje dopisuj tam, bez osobnych listenerów.
 - **Adresy widoków:** `#/energy`, `#/week`, `#/month`, `#/settings`, `#/meds` (`NAV_HASH` w `app.js`).

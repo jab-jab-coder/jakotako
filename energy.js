@@ -575,7 +575,7 @@ function opRowHtml(x) {
         <div class="logrow col">
           <div class="logline">
             <span class="k ${x.k}">${x.k === 'd' ? '+' : '−'}${x.v}</span>
-            <span class="nm">${esc(x.n)}<small>${hhmm(x.t)}</small></span>
+            <span class="nm">${esc(x.n)}<small>${showTime(x.t)}</small></span>
             <button class="x" data-act="e-del" data-entry="${x.id}" aria-label="${tr('common.del')}">×</button>
           </div>
           <div class="chips">${opChips(x).map(([v, l]) => `<button class="chip ${x.v === v ? 'on' : ''}" data-act="e-chip" data-entry="${x.id}" data-v="${v}"${l ? '' : ` aria-label="${tr('energy.op.default', { v })}"`}>${l ? `${l} ${v}` : v}</button>`).join('')}</div>
@@ -593,7 +593,7 @@ const opMin = t => { const d = new Date(t); return logMin(d.getHours() * 60 + d.
 function opsTimelineHtml(list) {
   const win = slotWindows(), s0 = dayStartMin();
   const slotOf = x => { const m = opMin(x.t); return SLOTS.find(sl => m >= win[sl.id][0] && m < win[sl.id][1])?.id ?? 'evening'; };
-  return `<div class="tl tl-ops" role="group" aria-label="${tr('energy.ops.axis', { time: clockMin(s0) })}">
+  return `<div class="tl tl-ops" role="group" aria-label="${tr('energy.ops.axis', { time: showMin(s0) })}">
     ${SLOTS.map((sl, i) => {
       const [f, t] = win[sl.id];
       const pct = m => `${(100 * Math.min(1, Math.max(0, (m - f) / (t - f)))).toFixed(2)}%`;
@@ -602,11 +602,11 @@ function opsTimelineHtml(list) {
       return `<div class="tl-row">
         <div class="tl-seg${first ? ' first' : ''}${last ? ' last' : ''}" style="--c:var(--c-${sl.id})">
           <i class="tl-line" aria-hidden="true"></i>
-          <span class="tl-hr${first ? ' edge' : ''}" style="top:0">${clockMin(f)}</span>
-          ${last ? `<span class="tl-hr edge" style="top:100%">${clockMin(s0)}</span>` : ''}
-          ${ops.map(x => { const lab = tr(`energy.op.label.${x.k === 'd' ? 'd' : 'w'}`, { name: x.n, time: hhmm(x.t) }); return `<button class="tl-op ${x.k === 'd' ? 'd' : 'w'}" style="top:${pct(opMin(x.t))};--s:${opSize(x.v)}px"
+          <span class="tl-hr${first ? ' edge' : ''}" style="top:0">${axisMin(f)}</span>
+          ${last ? `<span class="tl-hr edge" style="top:100%">${axisMin(s0)}</span>` : ''}
+          ${ops.map(x => { const lab = tr(`energy.op.label.${x.k === 'd' ? 'd' : 'w'}`, { name: x.n, time: showTime(x.t) }); return `<button class="tl-op ${x.k === 'd' ? 'd' : 'w'}" style="top:${pct(opMin(x.t))};--s:${opSize(x.v)}px"
             data-op="${x.id}" data-time="${hhmm(x.t)}" role="slider" aria-label="${tr('energy.op.drag', { op: esc(lab) })}"
-            aria-valuetext="${hhmm(x.t)}" aria-valuemin="0" aria-valuemax="1439" aria-valuenow="${opMin(x.t) % DAY_MIN}">${x.k === 'd' ? '+' : '−'}</button>`; }).join('')}
+            aria-valuetext="${showTime(x.t)}" aria-valuemin="0" aria-valuemax="1439" aria-valuenow="${opMin(x.t) % DAY_MIN}">${x.k === 'd' ? '+' : '−'}</button>`; }).join('')}
         </div>
         <div class="tl-card${ops.length ? '' : ' tl-empty'}">${ops.map(opRowHtml).join('')}</div>
       </div>`;
@@ -660,14 +660,14 @@ function opShow(d) {
   d.el.style.top = `${(100 * (d.m - f) / (t - f)).toFixed(2)}%`;
   d.el.dataset.time = clockMin(d.m);
   const small = d.rail.querySelector(`[data-act="e-del"][data-entry="${d.id}"]`)?.closest('.logline')?.querySelector('.nm small');
-  if (small) small.textContent = clockMin(d.m);
+  if (small) small.textContent = showMin(d.m);
 }
 function opEnd(commit) {
   const d = opDrag;
   if (!d) return;
   opDrag = null;
   try { d.el.releasePointerCapture?.(d.pointerId); } catch { /* ignore */ }
-  if (commit && d.m !== d.m0 && opSetTime(d.id, d.m)) toast(tr('energy.op.moved', { time: clockMin(d.m) }));
+  if (commit && d.m !== d.m0 && opSetTime(d.id, d.m)) toast(tr('energy.op.moved', { time: showMin(d.m) }));
   rerender();
 }
 document.addEventListener('pointerdown', ev => {
@@ -786,11 +786,11 @@ function trendHtml(tk = todayKey()) {
   }
   [0, 7, 14, 21, 27].forEach(i => {
     const d = parseKey(days[i]);
-    s += `<text x="${l + cw * (i + 0.5)}" y="${H - 6}" text-anchor="middle">${d.getDate()}.${pad2(d.getMonth() + 1)}</text>`;
+    s += `<text x="${l + cw * (i + 0.5)}" y="${H - 6}" text-anchor="middle">${fmtDM(d)}</text>`;
   });
   return `
     <div class="card chart-card">
-      <h3 style="padding:0 8px">${past ? tr('energy.trend.titleTo', { date: `${end.getDate()}.${pad2(end.getMonth() + 1)}` }) : tr('energy.trend.title')}</h3>
+      <h3 style="padding:0 8px">${past ? tr('energy.trend.titleTo', { date: fmtDM(end) }) : tr('energy.trend.title')}</h3>
       <svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${past ? tr('energy.trend.ariaTo', { date: esc(fmt(end, { day: 'numeric', month: 'long' })) }) : tr('energy.trend.aria')}">${s}</svg>
       <div class="legend">
         <span><i class="bpos-i"></i>${tr('energy.trend.plus')}</span><span><i class="bneg-i"></i>${tr('energy.trend.minus')}</span><span>${tr('energy.trend.surveys')}</span>

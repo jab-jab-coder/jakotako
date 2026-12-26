@@ -121,7 +121,7 @@ function tutStep3() {
     <section class="card tut-entry">
       <div class="slot-head">
         <span class="slot-icon" aria-hidden="true">${s.icon}</span>
-        <div><h2>${s.label}</h2><small>${existing ? tr('today.savedAt', { time: hhmm(existing.t) }) : tr('tut.3.now')}</small></div>
+        <div><h2>${s.label}</h2><small>${existing ? tr('today.savedAt', { time: showTime(existing.t) }) : tr('tut.3.now')}</small></div>
       </div>
       ${moodHeadHtml()}
       <div class="mood" aria-live="polite">

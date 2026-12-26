@@ -3,6 +3,8 @@ import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
+import { richStorage } from './scenes.mjs';
+import { texts } from './teksty.mjs';
 import { boot, plain, ROOT, APP_FILES, dayKey, DEFAULT_NOW } from './harness.mjs';
 
 const src = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
@@ -162,6 +164,53 @@ describe('przełączanie regionu', () => {
       const html = app.run("$('#view-settings').innerHTML");
       assert.deepEqual([...html.matchAll(/data-sec="([^"]+)"/g)].map(m => m[1]), IDS, l);
       assert.equal((html.match(/<h3>/g) || []).length, IDS.length, 'karta z nagłówkiem bez data-sec');
+    }
+  });
+});
+
+describe('dane niezależne od regionu', () => {
+  // Ten sam ciąg czynności w każdym regionie musi zapisać dokładnie to samo.
+  async function record(lang, now) {
+    const app = phone(lang, {}, { now });
+    app.run('{ let n = 0; Math.random = () => ((n = (n + 7) % 100) / 100); }');
+    app.run("LOCALES['en-GB'].ready = LOCALES['en-US'].ready = true");
+    app.run("setEntry(todayK(), currentSlot(), 7, 6)");
+    app.call('setEntryTime', 'evening', '20:30');
+    app.call('setWindowBound', 'evening', '19:00');
+    app.call('setDayStart', '03:00');
+    app.run("pdCommit('t-morning', 600); pdCommit('win-afternoon', 780)");
+    app.run("acts = [{ id: 'a1', name: 'Spacer', kind: 'd', cat: 'fiz', def: 20, archived: false }]; saveActs(); logActivity('a1'); opSetTime(elog[todayKey()][0].id, 14 * 60 + 30)");
+    // pole godziny wpisu leku: wartość z formularza → zapis
+    app.run("meds = [{ id: 'm1', name: 'Lek', unit: 'mg', doses: [1.5], color: '#e75a8d', onTime: 30, late: 120, note: '', from: '2026-01-01', sched: [{ from: '2026-01-01', times: ['21:30'], days: [0, 1, 2, 3, 4, 5, 6] }] }]; saveMeds()");
+    await app.click('med-entry', { m: 'm1', k: app.call('todayKey'), s: '21:30' });
+    app.dom({ '#sheet': { hidden: true }, '#me-dose': '2,5' });
+    app.run("renderEntrySheet()");
+    const time = app.run("$('#sheet').innerHTML").match(/id="me-time" value="([^"]*)"/)[1];
+    assert.match(time, /^\d\d:\d\d$/, 'pole time musi mieć HH:MM');
+    app.dom({ '#me-time': '00:20' });
+    await app.click('me-save');
+    const data = app.ls.snapshot();
+    const s = JSON.parse(data[S]); delete s.lang; data[S] = JSON.stringify(s);
+    return data;
+  }
+
+  test('ocena, pory dnia, operacja energii i dawka leku zapisują to samo w pl, en-GB i en-US (także północ i zmiana czasu)', async () => {
+    for (const now of [DEFAULT_NOW, new Date(2026, 9, 23, 0, 10).getTime(), new Date(2026, 9, 25, 2, 30).getTime(), new Date(2026, 2, 29, 3, 15).getTime()]) {
+      const pl = await record('pl', now);
+      for (const l of ['en-GB', 'en-US']) assert.deepEqual(await record(l, now), pl, `${l} ${new Date(now)}`);
+    }
+  });
+
+  test('pola formularzy mają HH:MM w każdym regionie, a w en-US widoczne godziny są w AM/PM', () => {
+    const app = phone('en-US', richStorage());
+    for (const v of ['today', 'energy', 'settings', 'meds']) {
+      app.dom({ [`#view-${v}`]: {} });
+      app.run(`${{ today: 'renderToday', energy: 'renderEnergy', settings: 'renderSettings', meds: 'renderMeds' }[v]}()`);
+      const html = app.run(`$('#view-${v}').innerHTML`);
+      for (const m of html.matchAll(/type="time"[^>]*value="([^"]*)"/g)) assert.match(m[1], /^\d\d:\d\d$/);
+      for (const m of html.matchAll(/data-(?:s|time|t)="(\d[^"]*)"/g)) assert.match(m[1], /^\d\d:\d\d$/);
+      const shown = texts(html).filter(t => /\b([01]\d|2[0-3]):[0-5]\d\b(?! ?[AP]M)/.test(t));
+      assert.deepEqual(shown, [], `${v}: godzina w formacie 24 h`);
     }
   });
 });
