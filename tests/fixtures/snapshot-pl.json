@@ -1878,7 +1878,7 @@
   ]
  },
  "samouczek/2": {
-  "html": "e47981d63e95d642",
+  "html": "c14ac4345ea712b0",
   "text": [
    "Krok 2 z 3",
    "Pomiń",
@@ -1890,7 +1890,7 @@
   ]
  },
  "samouczek/3": {
-  "html": "8257f949d040484e",
+  "html": "9ede054a0982ddaf",
   "text": [
    "Krok 3 z 3",
    "Pomiń",
@@ -1920,7 +1920,7 @@
   ]
  },
  "samouczek/aktywny": {
-  "html": "a888724180f980dd",
+  "html": "553eb0189280ee68",
   "text": [
    "Krok 3 z 3",
    "Pomiń",
@@ -1956,7 +1956,7 @@
   ]
  },
  "samouczek/istniejacy-wpis": {
-  "html": "241836121d9b3b7c",
+  "html": "4ae4c3e096ef23e3",
   "text": [
    "Krok 3 z 3",
    "Pomiń",
@@ -2310,7 +2310,7 @@
   ]
  },
  "pelny/settings": {
-  "html": "6a4b1976fb67dd9c",
+  "html": "fbcffcbb863ecf5c",
   "text": [
    "Aplikacja",
    "Ustawienia",
@@ -2394,7 +2394,7 @@
    "Wypalenie autystyczne",
    "Comiesięczna samoocena (6 pytań)",
    "Dane",
-   "Wszystko jest zapisane tylko na tym urządzeniu: 14 ocen nastroju, 17 operacji energii, 4 czynności, 2 wyników badań, leki: 3 (wpisy: 9). Rób czasem kopię zapasową.",
+   "Wszystko jest zapisane tylko na tym urządzeniu: 14 ocen nastroju, 17 operacji energii, 4 czynności, 2 wyniki badań, leki: 3 (wpisy: 9). Rób czasem kopię zapasową.",
    "Eksportuj kopię (JSON)",
    "Importuj kopię",
    "Usuń wszystkie dane",
@@ -5412,7 +5412,7 @@
   ]
  },
  "ustawienia/wlasne-okna": {
-  "html": "b9f2680cdea8d97a",
+  "html": "1ad8d62100193ca4",
   "text": [
    "Aplikacja",
    "Ustawienia",
@@ -5496,7 +5496,7 @@
    "Wypalenie autystyczne",
    "Comiesięczna samoocena (6 pytań)",
    "Dane",
-   "Wszystko jest zapisane tylko na tym urządzeniu: 14 ocen nastroju, 17 operacji energii, 4 czynności, 2 wyników badań, leki: 3 (wpisy: 9). Rób czasem kopię zapasową.",
+   "Wszystko jest zapisane tylko na tym urządzeniu: 14 ocen nastroju, 17 operacji energii, 4 czynności, 2 wyniki badań, leki: 3 (wpisy: 9). Rób czasem kopię zapasową.",
    "Eksportuj kopię (JSON)",
    "Importuj kopię",
    "Usuń wszystkie dane",
@@ -5517,7 +5517,7 @@
   ]
  },
  "ustawienia/instalacja": {
-  "html": "3ed8743174ddf639",
+  "html": "cf0fbeba0379191d",
   "text": [
    "Aplikacja",
    "Ustawienia",
@@ -5603,7 +5603,7 @@
    "Instalacja",
    "Zainstaluj na telefonie",
    "Dane",
-   "Wszystko jest zapisane tylko na tym urządzeniu: 14 ocen nastroju, 17 operacji energii, 4 czynności, 2 wyników badań, leki: 3 (wpisy: 9). Rób czasem kopię zapasową.",
+   "Wszystko jest zapisane tylko na tym urządzeniu: 14 ocen nastroju, 17 operacji energii, 4 czynności, 2 wyniki badań, leki: 3 (wpisy: 9). Rób czasem kopię zapasową.",
    "Eksportuj kopię (JSON)",
    "Importuj kopię",
    "Usuń wszystkie dane",
@@ -6053,15 +6053,15 @@
   ]
  },
  "toast/import": {
-  "html": "0e653d63566c060e",
+  "html": "6935aff2cf0b5bfc",
   "text": [
-   "Zaimportowano: 3 ocen, 3 operacji energii, 4 czynności, 2 badań, leki: 3 (wpisy: 4)"
+   "Zaimportowano: 3 oceny, 3 operacje energii, 4 czynności, 2 badania, leki: 3 (wpisy: 4)"
   ]
  },
  "toast/import-stary": {
-  "html": "ffa3d9b7c99b6fbb",
+  "html": "a94033f738d32ee8",
   "text": [
-   "Zaimportowano: 3 ocen"
+   "Zaimportowano: 3 oceny"
   ]
  },
  "toast/import-zly": {

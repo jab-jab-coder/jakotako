@@ -21,31 +21,31 @@
     <section id="view-meds" class="view" data-view="meds" hidden></section>
   </main>
 
-  <nav class="tabbar" aria-label="Nawigacja">
+  <nav class="tabbar" aria-label="Nawigacja" data-i18n-label="nav.label">
     <button class="tab" data-tab="today" aria-current="page">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.8 4.5c2.2 0 3.6 1.2 5.2 3 1.6-1.8 3-3 5.2-3 3.8 0 5.9 3.9 4.4 7.3C19.5 16.4 12 21 12 21z"/></svg>
-      <span>Dziś</span>
+      <span data-i18n="common.today">Dziś</span>
     </button>
     <button class="tab" data-tab="energy">
       <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="7" width="17" height="10" rx="2.5" fill="none" stroke-width="2"/><rect x="20" y="10" width="2" height="4" rx="1" stroke="none"/><path d="M11.5 8.5l-3 4h2.5l-1 3.5 3.5-4.5H11l.5-3z" stroke="none"/></svg>
-      <span>Energia</span>
+      <span data-i18n="common.energy">Energia</span>
     </button>
     <button class="tab" data-tab="week">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l5-6 4 3 5-7 4 5" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      <span>Tydzień</span>
+      <span data-i18n="common.week">Tydzień</span>
     </button>
     <button class="tab" data-tab="month">
       <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="12" width="4" height="9" rx="1.5"/><rect x="10" y="6" width="4" height="15" rx="1.5"/><rect x="17" y="9" width="4" height="12" rx="1.5"/></svg>
-      <span>Miesiąc</span>
+      <span data-i18n="common.month">Miesiąc</span>
     </button>
     <button class="tab" data-tab="settings">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.5a3.5 3.5 0 100 7 3.5 3.5 0 000-7zm8.6 4.9l1.9 1.5-2 3.4-2.3-.9a7.6 7.6 0 01-2.1 1.2L15.8 21h-4l-.4-2.4a7.6 7.6 0 01-2.1-1.2l-2.3.9-2-3.4 1.9-1.5a7.7 7.7 0 010-2.4L5 9.5l2-3.4 2.3.9a7.6 7.6 0 012.1-1.2L11.8 3h4l.4 2.4a7.6 7.6 0 012.1 1.2l2.3-.9 2 3.4-1.9 1.5a7.7 7.7 0 010 2.4z" transform="translate(-1.8 0)"/></svg>
-      <span>Ustawienia</span>
+      <span data-i18n="common.settings">Ustawienia</span>
     </button>
   </nav>
 
   <div id="compliment" role="status" aria-live="polite" hidden></div>
-  <button class="fab" data-act="compliment" aria-label="Pokaż komplement"><img src="icons/unicorn.svg" alt="" width="51" height="51"></button>
+  <button class="fab" data-act="compliment" aria-label="Pokaż komplement" data-i18n-label="compl.show"><img src="icons/unicorn.svg" alt="" width="51" height="51"></button>
   <div id="sheet" role="dialog" aria-modal="true" hidden></div>
   <div id="tut" role="dialog" aria-modal="true" aria-labelledby="tut-title" hidden></div>
   <div id="ask" role="alertdialog" aria-modal="true" aria-labelledby="ask-t" aria-describedby="ask-d" hidden></div>
