@@ -1,5 +1,5 @@
 /* Service worker: tryb offline + przypomnienia (periodic background sync) */
-const VERSION = 'jt-v8';
+const VERSION = 'jt-v9';
 const STATE_CACHE = 'jt-state';
 const SHELL = [
   './',
