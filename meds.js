@@ -195,7 +195,7 @@ function setUndo(ids, label) {
    ========================================================= */
 function stateLine(m, k, s, e, st) {
   if (st === 'skip') return MED_STATE.skip;
-  if (e) return `✓ ${hhmm(e.t)} · ${fmtDelta(medDelta(k, s, e.t))} · ${doseTxt(m, e.d ?? m.doses[0])}`;
+  if (e) return `✓ ${showTime(e.t)} · ${fmtDelta(medDelta(k, s, e.t))} · ${doseTxt(m, e.d ?? m.doses[0])}`;
   return `${doseTxt(m, m.doses[0])} · ${MED_STATE[st]}`;
 }
 
@@ -205,7 +205,7 @@ function medRowHtml(m, k, s, sub = false) {
   const done = !!e;
   return `
     <div class="mrow st-${st}${sub ? ' sub' : ''}" style="--mc:${esc(m.color)}">
-      ${sub ? '' : `<span class="mtime">${s}</span>`}
+      ${sub ? '' : `<span class="mtime">${fmtHM(s)}</span>`}
       <button class="mname" data-act="med-entry" data-m="${m.id}" data-k="${k}" data-s="${s}">
         <b><i class="mdot" aria-hidden="true"></i>${esc(m.name)}</b><small>${esc(stateLine(m, k, s, e, st))}</small>
       </button>
@@ -221,11 +221,11 @@ function packRowHtml(u, k) {
   const open = !!mui.open[`${k}|${u.p.id}`];
   const times = infos.filter(x => x.e && !x.e.skip).map(x => x.e.t);
   const sub = taken === infos.length
-    ? (times.length ? trn(times.some(t => hhmm(t) !== hhmm(times[0])) ? 'meds.pack.takenFrom' : 'meds.pack.takenAt', infos.length, { time: hhmm(Math.min(...times)) }) : MED_STATE.skip)
+    ? (times.length ? trn(times.some(t => hhmm(t) !== hhmm(times[0])) ? 'meds.pack.takenFrom' : 'meds.pack.takenAt', infos.length, { time: showTime(Math.min(...times)) }) : MED_STATE.skip)
     : taken ? tr('meds.pack.partial', { done: taken, n: infos.length }) : trn('meds.pack.list', infos.length, { names: u.members.map(x => x.m.name).join(', ') });
   return `
     <div class="mrow pack st-${ag.st}">
-      <span class="mtime">${u.s}</span>
+      <span class="mtime">${fmtHM(u.s)}</span>
       <button class="mname" data-act="med-pack-open" data-p="${u.p.id}" data-k="${k}" aria-expanded="${open}">
         <b>${esc(u.p.name)} <span class="mchev" aria-hidden="true">${open ? '⌃' : '⌄'}</span></b><small>${esc(sub)}</small>
       </button>
@@ -278,7 +278,7 @@ function medsTodayHtml(k, slot) {
           <p class="sub">${tr('meds.adhoc.title')}</p>
           ${adhocLogged.sort((a, b) => a.t - b.t).map(x => { const m = medById(x.m); return `
             <div class="mrow st-ok" style="--mc:${esc(m.color)}">
-              <span class="mtime">${hhmm(x.t)}</span>
+              <span class="mtime">${showTime(x.t)}</span>
               <button class="mname" data-act="med-entry" data-m="${m.id}" data-k="${k}" data-eid="${x.id}">
                 <b><i class="mdot" aria-hidden="true"></i>${esc(m.name)}</b><small>✓ ${esc(doseTxt(m, x.d ?? m.doses[0]))}</small>
               </button>
@@ -309,7 +309,7 @@ function renderEntrySheet() {
   const day = fmt(parseKey(es.k), { weekday: 'long', day: 'numeric', month: 'long' });
   openSheet(`
     <div class="sheet-head"><h2><i class="mdot big" style="--mc:${esc(m.color)}" aria-hidden="true"></i>${esc(m.name)}</h2><button class="x" data-act="sheet-close" aria-label="${tr('common.close')}">×</button></div>
-    <p class="note" style="margin-top:0">${esc(day)} · ${es.s ? tr('meds.entry.plan', { time: es.s }) : tr('meds.adhoc.word')}${e?.skip ? ` · ${tr('meds.entry.wasSkipped')}` : ''}</p>
+    <p class="note" style="margin-top:0">${esc(day)} · ${es.s ? tr('meds.entry.plan', { time: fmtHM(es.s) }) : tr('meds.adhoc.word')}${e?.skip ? ` · ${tr('meds.entry.wasSkipped')}` : ''}</p>
     <div class="card">
       <h3>${tr('meds.entry.dose')}</h3>
       <div class="chips">${opts.map(d => `<button class="chip ${es.d === d ? 'on' : ''}" data-act="me-dose" data-v="${d}">${esc(doseTxt(m, d))}${d === m.doses[0] ? ` <small>${tr('meds.entry.default')}</small>` : ''}</button>`).join('')}</div>
@@ -356,7 +356,7 @@ function medSummary(m) {
   const start = (m.from > tk ? ` · ${tr('meds.sum.from', { date: fmt(parseKey(m.from), { day: 'numeric', month: 'short' }) })}` : '')
     + (endV ? ` · ${endV.from === dkey(addDays(today0(), 1)) ? tr('meds.sum.lastToday') : tr('meds.sum.last', { date: fmt(addDays(parseKey(endV.from), -1), { day: 'numeric', month: 'short' }) })}` : '');
   if (!v.times.length) return `${tr('meds.sum.adhoc')} · ${doseTxt(m, m.doses[0])}${start}`;
-  return `${doseTxt(m, m.doses[0])} · ${v.times.join(', ')} · ${daysTxt(v.days)}${start}`;
+  return `${doseTxt(m, m.doses[0])} · ${v.times.map(fmtHM).join(', ')} · ${daysTxt(v.days)}${start}`;
 }
 
 function renderMeds() {
@@ -387,7 +387,7 @@ function renderMeds() {
       <p class="note" style="margin:0 0 8px">${tr('meds.packs.note')}</p>
       ${medpacks.map(p => { const names = p.items.map(id => medById(id)).filter(Boolean).filter(m => !medEnded(m)).map(m => m.name); return `
         <div class="logrow">
-          <span class="k d">${p.at}</span>
+          <span class="k d">${fmtHM(p.at)}</span>
           <span class="nm">${esc(p.name)}<small>${names.length ? esc(names.join(', ')) : tr('meds.packs.none')}</small></span>
           <button class="link" data-act="mp-edit" data-p="${p.id}">${tr('meds.list.edit')}</button>
         </div>`; }).join('')}
@@ -557,7 +557,7 @@ function renderPackForm() {
     <div class="card medform">
       <label class="fl">${tr('meds.form.name')}<input type="text" id="mp-name" maxlength="40" value="${esc(f.name)}" placeholder="${tr('meds.pform.name.ph')}"></label>
       <label class="fl">${tr('meds.pform.time')}<input type="time" id="mp-at" value="${f.at}"></label>
-      ${allTimes.length ? `<div class="chips">${allTimes.map(t => `<button class="chip ${t === f.at ? 'on' : ''}" data-act="mp-at" data-t="${t}">${t}</button>`).join('')}</div>` : ''}
+      ${allTimes.length ? `<div class="chips">${allTimes.map(t => `<button class="chip ${t === f.at ? 'on' : ''}" data-act="mp-at" data-t="${t}">${fmtHM(t)}</button>`).join('')}</div>` : ''}
       <p class="sub">${tr('meds.pform.items')}</p>
       ${cands.length ? cands.map(m => { const other = taken(m.id); return `
         <label class="opt mopt" style="--mc:${esc(m.color)}"><input type="checkbox" data-mp-item="${m.id}" ${f.items.includes(m.id) && !other ? 'checked' : ''} ${other ? 'disabled' : ''}>
@@ -575,7 +575,7 @@ function savePackForm() {
   const f = readPackForm();
   const items = f.items.filter(id => medById(id));
   if (!items.length) { toast(tr('meds.pform.err.items')); return; }
-  const name = (f.name.trim() || tr('meds.pform.defName', { time: f.at })).slice(0, 40);
+  const name = (f.name.trim() || tr('meds.pform.defName', { time: fmtHM(f.at) })).slice(0, 40);
   if (f.id) Object.assign(packById(f.id), { name, at: f.at, items });
   else medpacks.push({ id: uid(), name, at: f.at, items });
   savePacks(); closeSheet(); mui.pack = null; rerender();
@@ -739,11 +739,11 @@ function medDayDetail(k) {
   if (!k) return `<span class="muted">${tr('meds.day.pick')}</span>`;
   const lines = medDoses(k).map(({ m, s }) => {
     const e = medEntry(k, m.id, s), st = medState(m, k, s, e);
-    const what = e && !e.skip ? `${hhmm(e.t)} (${fmtDelta(medDelta(k, s, e.t))}) · ${doseTxt(m, e.d ?? m.doses[0])}` : MED_STATE[st];
-    return `<div class="drow"><i style="background:${esc(m.color)}"></i>${esc(m.name)} · ${s} → <b>${esc(what)}</b></div>`;
+    const what = e && !e.skip ? `${showTime(e.t)} (${fmtDelta(medDelta(k, s, e.t))}) · ${doseTxt(m, e.d ?? m.doses[0])}` : MED_STATE[st];
+    return `<div class="drow"><i style="background:${esc(m.color)}"></i>${esc(m.name)} · ${fmtHM(s)} → <b>${esc(what)}</b></div>`;
   });
   for (const m of meds) for (const e of adhocEntries(k, m.id)) {
-    lines.push(`<div class="drow"><i style="background:${esc(m.color)}"></i>${esc(m.name)} · ${tr('meds.adhoc.word')} → <b>${hhmm(e.t)} · ${esc(doseTxt(m, e.d ?? m.doses[0]))}</b></div>`);
+    lines.push(`<div class="drow"><i style="background:${esc(m.color)}"></i>${esc(m.name)} · ${tr('meds.adhoc.word')} → <b>${showTime(e.t)} · ${esc(doseTxt(m, e.d ?? m.doses[0]))}</b></div>`);
   }
   return `<b>${esc(fmt(parseKey(k), { weekday: 'long', day: 'numeric', month: 'long' }))}</b>${lines.join('') || `<div class="muted">${tr('meds.day.none')}</div>`}`;
 }
@@ -857,7 +857,7 @@ function medsClick(act, el) {
       if (medEntry(d.k, m.id, d.s)) { openEntrySheet(m.id, d.k, d.s); return true; }   // nigdy drugi zapis
       const isToday = d.k === todayKey();
       const id = medPut(d.k, { m: m.id, s: d.s, t: isToday ? Date.now() : timeTs(d.k, d.s), d: m.doses[0], src: 'tap' });
-      setUndo([[d.k, id]], isToday ? tr('meds.undo.taken', { name: m.name, time: hhmm(Date.now()) }) : tr('meds.undo.savedAt', { name: m.name, time: d.s }));
+      setUndo([[d.k, id]], isToday ? tr('meds.undo.taken', { name: m.name, time: showTime(Date.now()) }) : tr('meds.undo.savedAt', { name: m.name, time: fmtHM(d.s) }));
       rerender(); return true;
     }
     case 'med-pack-take': {
@@ -868,7 +868,7 @@ function medsClick(act, el) {
       if (!todo.length) { mui.open[`${k}|${u.p.id}`] = true; toast(tr('meds.toast.packDone')); rerender(); return true; }
       const t = isToday ? Date.now() : timeTs(k, u.s);
       const ids = todo.map(x => [k, medPut(k, { m: x.m.id, s: x.s, t, d: x.m.doses[0], src: 'pack', p: u.p.id })]);
-      setUndo(ids, trn('meds.undo.pack', todo.length, { name: u.p.name, time: hhmm(t) }));
+      setUndo(ids, trn('meds.undo.pack', todo.length, { name: u.p.name, time: showTime(t) }));
       rerender(); return true;
     }
     case 'med-pack-open': {
@@ -881,7 +881,7 @@ function medsClick(act, el) {
       if (!m) return true;
       if (d.k !== todayKey()) { openEntrySheet(m.id, d.k, null, null); return true; }
       const id = medPut(d.k, { m: m.id, s: null, t: Date.now(), d: m.doses[0], src: 'tap' });
-      setUndo([[d.k, id]], `${m.name}: ${doseTxt(m, m.doses[0])} · ${hhmm(Date.now())}`);
+      setUndo([[d.k, id]], `${m.name}: ${doseTxt(m, m.doses[0])} · ${showTime(Date.now())}`);
       rerender(); return true;
     }
     case 'med-undo': {
@@ -906,7 +906,7 @@ function medsClick(act, el) {
       if (old?.p) entry.p = old.p;
       medPut(es.k, entry);
       closeSheet(); mui.es = null; rerender();
-      toast(act === 'me-skip' ? tr('meds.toast.skipped', { name: m.name }) : `${m.name}: ${hhmm(t)} · ${doseTxt(m, entry.d)}`);
+      toast(act === 'me-skip' ? tr('meds.toast.skipped', { name: m.name }) : `${m.name}: ${showTime(t)} · ${doseTxt(m, entry.d)}`);
       return true;
     }
     case 'me-del': {
@@ -1050,7 +1050,7 @@ function medsImport(data) {
   if (Array.isArray(data.medpacks)) {
     for (const p of data.medpacks) {
       if (!p || typeof p.id !== 'string' || !isTime(p.at) || !Array.isArray(p.items)) continue;
-      const clean = { id: p.id, name: String(p.name || tr('meds.pform.defName', { time: p.at })).slice(0, 40), at: p.at, items: p.items.filter(x => typeof x === 'string') };
+      const clean = { id: p.id, name: String(p.name || tr('meds.pform.defName', { time: fmtHM(p.at) })).slice(0, 40), at: p.at, items: p.items.filter(x => typeof x === 'string') };
       const i = medpacks.findIndex(x => x.id === p.id);
       if (i >= 0) medpacks[i] = clean; else medpacks.push(clean);
     }

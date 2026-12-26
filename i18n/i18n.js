@@ -46,6 +46,8 @@ function trn(key, n, params) {
 
 /* ---------- daty i liczby ---------- */
 const fmtDate = (d, o) => d.toLocaleDateString(LOCALE.intl, o);
+// Krótka data na osie: 23.10 | 23/10 | 10/23
+const fmtDM = d => (REGION === 'pl' ? `${d.getDate()}.${String(d.getMonth() + 1).padStart(2, '0')}` : fmtDate(d, { day: 'numeric', month: 'numeric' }));
 const fmtNumber = (n, digits = 1) => (Math.round(n * 10 ** digits) / 10 ** digits).toLocaleString(LOCALE.intl);
 const cmpText = (a, b) => String(a).localeCompare(String(b), LOCALE.intl);
 

@@ -551,6 +551,7 @@ I18N.pl = {
   'slots.h.from': '{slot} od {time}',
   'slots.h.entry': '{slot}: godzina wpisu {time}',
   'slots.warn': 'Godzina wpisu „{slot}” ({time}) wypada poza okno tej pory.',
+  'slots.midnight': '24:00',
   'slots.window': 'okno <b>{from}–{to}</b>',
   'slots.from': 'od',
   'slots.entry': 'godzina wpisu',
