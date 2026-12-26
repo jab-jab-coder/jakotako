@@ -17,78 +17,69 @@ const KEY_PLAN = 'jt.plan.v1';
 const KEY_SURV = 'jt.surveys.v1';
 const KEY_STRAT = 'jt.strategies.v1';
 
-const CATS = {
-  spol: 'Społeczne', sens: 'Sensoryczne', pozn: 'Poznawcze', fiz: 'Fizyczne', emoc: 'Emocjonalne',
+const CATS = {   // id kategorii (w danych) → nazwa w bieżącym języku
+  get spol() { return tr('cat.spol'); },
+  get sens() { return tr('cat.sens'); },
+  get pozn() { return tr('cat.pozn'); },
+  get fiz() { return tr('cat.fiz'); },
+  get emoc() { return tr('cat.emoc'); },
 };
-const CHIPS = [[10, 'mała'], [25, 'średnia'], [50, 'duża'], [80, 'ogromna']];
-const CHIP_SHORT = { 10: 'mała', 25: 'śred', 50: 'duża', 80: 'ogro' };   // skróty w „Dzisiejszych operacjach”
+const CHIPS = [10, 25, 50, 80];   // nazwy: size.* (pełne) i sizeShort.* (skróty w „Dzisiejszych operacjach”)
 
 // Skróty „Dodaj jednym dotknięciem”: najczęstsze czynności
 const TOP_WINDOW = 30;   // okno częstości (dni), liczone do wczoraj włącznie → układ stały przez cały dzień
 const TOP_NEW = 14;      // nowa czynność (pole addedAt) jest w skrótach przez tyle dni
 const TOP_N = 6;         // ile skrótów widać w sekcji (wypłaty i wpłaty, niezależnie od statusu)
 
-// [typ, nazwa, kategoria, wartość domyślna, stały identyfikator (tpl — m.in. dla komplementów)]
+// Podstawowa lista: [typ, nazwa (w bieżącym języku, klucz tpl.*), kategoria, wartość domyślna, stały identyfikator tpl]
 const TEMPLATES = [
   // wypłaty
-  ['w', 'Spotkanie towarzyskie', 'spol', 30, 'spotkanie'],
-  ['w', 'Rozmowa telefoniczna', 'spol', 15, 'telefon'],
-  ['w', 'Spotkanie w pracy / online', 'spol', 20, 'spotkanie-praca'],
-  ['w', 'Maskowanie (udawanie, dopasowywanie się)', 'spol', 30, 'maskowanie'],
-  ['w', 'Zakupy w markecie', 'sens', 25, 'zakupy'],
-  ['w', 'Dojazd komunikacją', 'sens', 20, 'dojazd'],
-  ['w', 'Hałas, tłum, jaskrawe światło', 'sens', 30, 'bodzce'],
-  ['w', 'Praca w biurze / open space', 'sens', 35, 'biuro'],
-  ['w', 'Nieoczekiwana zmiana planów', 'emoc', 25, 'zmiana-planow'],
-  ['w', 'Konflikt / trudna rozmowa', 'emoc', 40, 'konflikt'],
-  ['w', 'Sprawy urzędowe, formularze', 'pozn', 25, 'urzad'],
-  ['w', 'Sprzątanie, obowiązki domowe', 'fiz', 15, 'sprzatanie'],
-  ['w', 'Słaby sen', 'fiz', 30, 'slaby-sen'],
+  ['w', 'spol', 30, 'spotkanie'],
+  ['w', 'spol', 15, 'telefon'],
+  ['w', 'spol', 20, 'spotkanie-praca'],
+  ['w', 'spol', 30, 'maskowanie'],
+  ['w', 'sens', 25, 'zakupy'],
+  ['w', 'sens', 20, 'dojazd'],
+  ['w', 'sens', 30, 'bodzce'],
+  ['w', 'sens', 35, 'biuro'],
+  ['w', 'emoc', 25, 'zmiana-planow'],
+  ['w', 'emoc', 40, 'konflikt'],
+  ['w', 'pozn', 25, 'urzad'],
+  ['w', 'fiz', 15, 'sprzatanie'],
+  ['w', 'fiz', 30, 'slaby-sen'],
   // wpłaty
-  ['d', 'Czas ze swoim zainteresowaniem', 'pozn', 30, 'zainteresowanie'],
-  ['d', 'Spacer w lesie / na zewnątrz', 'fiz', 25, 'spacer'],
-  ['d', 'Cisza, przyciemniony pokój', 'sens', 20, 'cisza'],
-  ['d', 'Słuchawki i ulubiona muzyka', 'sens', 15, 'muzyka'],
-  ['d', 'Drzemka', 'fiz', 20, 'drzemka'],
-  ['d', 'Czas ze zwierzęciem', 'emoc', 15, 'zwierze'],
-  ['d', 'Ulubiony serial / gra', 'pozn', 15, 'serial-gra'],
-  ['d', 'Czas sam(a) bez planu', 'spol', 25, 'czas-sam'],
-  ['d', 'Dobry sen', 'fiz', 30, 'dobry-sen'],
-  ['d', 'Ruch, sport', 'fiz', 20, 'ruch'],
-];
+  ['d', 'pozn', 30, 'zainteresowanie'],
+  ['d', 'fiz', 25, 'spacer'],
+  ['d', 'sens', 20, 'cisza'],
+  ['d', 'sens', 15, 'muzyka'],
+  ['d', 'fiz', 20, 'drzemka'],
+  ['d', 'emoc', 15, 'zwierze'],
+  ['d', 'pozn', 15, 'serial-gra'],
+  ['d', 'spol', 25, 'czas-sam'],
+  ['d', 'fiz', 30, 'dobry-sen'],
+  ['d', 'fiz', 20, 'ruch'],
+].map(([kind, cat, def, tpl]) => Object.defineProperty([kind, '', cat, def, tpl], 1, { enumerable: true, get: () => tr(`tpl.${tpl}`) }));
 
-const FREQ = [['Zawsze', 100], ['Często', 75], ['Czasami', 50], ['Rzadko', 25], ['Nigdy / prawie nigdy', 0]];
+// Nazwa szablonu zapisana w danych może być w dowolnym języku — pokazujemy ją w bieżącym.
+// Nazwa zmieniona przez użytkownika nie pasuje do żadnego języka, więc zostaje bez zmian.
+const isTplName = (tpl, name) => Object.values(I18N).some(d => d[`tpl.${tpl}`] === name);
+const actName = a => (a.tpl && isTplName(a.tpl, a.name) ? tr(`tpl.${a.tpl}`) : a.name);
+function opName(x) {   // operacja z dziennika: kopia nazwy (n) z chwili zapisu
+  const a = actById(x.a);
+  const tpl = a ? a.tpl : TEMPLATES.find(t => t[0] === x.k && isTplName(t[4], x.n))?.[4];
+  return tpl && isTplName(tpl, x.n) ? tr(`tpl.${tpl}`) : x.n;
+}
 
-const SURVEYS = {
-  cbi: {
-    title: 'Wypalenie osobiste (CBI)',
-    every: 7,
-    intro: 'Sześć pytań o ostatnie tygodnie. Zajmie to około minuty.',
-    items: [
-      'Jak często odczuwasz zmęczenie?',
-      'Jak często odczuwasz fizyczne wyczerpanie?',
-      'Jak często odczuwasz emocjonalne wyczerpanie?',
-      'Jak często myślisz: „Nie mogę już tego znieść”?',
-      'Jak często czujesz, że jesteś u kresu sił?',
-      'Jak często odczuwasz osłabienie i podatność na choroby?',
-    ],
-    source: 'Skala wypalenia osobistego z Copenhagen Burnout Inventory (Kristensen i in., 2005), narzędzia o otwartym dostępie. Tłumaczenie robocze, niewalidowane.',
-  },
-  aut: {
-    title: 'Samoocena wypalenia autystycznego',
-    every: 30,
-    intro: 'Sześć pytań o ostatni miesiąc. Możesz przerwać w dowolnym momencie.',
-    items: [
-      'Jak często czujesz wyczerpanie, które nie mija po odpoczynku?',
-      'Jak często tracisz umiejętności, które zwykle przychodzą łatwo (mówienie, planowanie, dbanie o siebie)?',
-      'Jak często bodźce (dźwięki, światło, dotyk) są trudniejsze do zniesienia niż zwykle?',
-      'Jak często wycofujesz się z kontaktów, bo nie masz na nie sił?',
-      'Jak często męczy Cię maskowanie i dopasowywanie się do innych?',
-      'Jak często zdarzają Ci się shutdowny lub meltdowny częściej niż zwykle?',
-    ],
-    source: 'Własna samoocena oparta na opisanych w badaniach cechach wypalenia autystycznego (wyczerpanie, utrata umiejętności, mniejsza tolerancja bodźców, wycofanie). To nie jest walidowany test.',
-  },
-};
+const FREQ = [100, 75, 50, 25, 0];   // odpowiedzi w ankietach (punkty), nazwy: freq.*
+
+const surveyDef = (type, every) => ({   // every — co ile dni; teksty: survey.<typ>.*
+  every,
+  get title() { return tr(`survey.${type}.title`); },
+  get intro() { return tr(`survey.${type}.intro`); },
+  get items() { return [1, 2, 3, 4, 5, 6].map(n => tr(`survey.${type}.q${n}`)); },
+  get source() { return tr(`survey.${type}.source`); },
+});
+const SURVEYS = { cbi: surveyDef('cbi', 7), aut: surveyDef('aut', 30) };
 
 /* ---------- stan ---------- */
 let acts = [], elog = {}, plans = {}, surveys = [], strategies = [];
@@ -112,7 +103,7 @@ function linkTemplates() {
   let changed = false;
   for (const a of acts) {
     if (a.tpl) continue;
-    const t = TEMPLATES.find(x => x[0] === a.kind && x[1] === a.name);
+    const t = TEMPLATES.find(x => x[0] === a.kind && isTplName(x[4], a.name));
     if (t) { a.tpl = t[4]; changed = true; }
   }
   if (changed) saveActs();
@@ -195,14 +186,14 @@ function rankings(fromKey, toKey) {
   const rows = Object.entries(m).map(([id, vs]) => {
     const a = actById(id);
     const kind = a?.kind ?? findKind(id);
-    return { id, name: a?.name ?? findName(id), kind, mean: Math.round(avg(vs)), count: vs.length, total: vs.reduce((s, v) => s + v, 0) };
+    return { id, name: a ? actName(a) : findName(id), kind, mean: Math.round(avg(vs)), count: vs.length, total: vs.reduce((s, v) => s + v, 0) };
   });
   return {
     drains: rows.filter(r => r.kind === 'w').sort(byCount).slice(0, 5),
     deposits: rows.filter(r => r.kind === 'd').sort(byCount).slice(0, 5),
   };
 }
-function findName(id) { for (const l of Object.values(elog)) for (const x of l) if (x.a === id) return x.n; return '?'; }
+function findName(id) { for (const l of Object.values(elog)) for (const x of l) if (x.a === id) return opName(x); return '?'; }
 function findKind(id) { for (const l of Object.values(elog)) for (const x of l) if (x.a === id) return x.k; return 'w'; }
 
 // wpłaty, które „słabną”: ostatnie 14 dni wyraźnie niżej niż 15–42 dni temu
@@ -215,7 +206,7 @@ function fadingDeposits() {
     const r = recent[a.id], b = before[a.id];
     if (r?.length >= 2 && b?.length >= 2) {
       const ra = avg(r), ba = avg(b);
-      if (ra < ba * 0.7) out.push({ name: a.name, from: Math.round(ba), to: Math.round(ra) });
+      if (ra < ba * 0.7) out.push({ name: actName(a), from: Math.round(ba), to: Math.round(ra) });
     }
   }
   return out;
@@ -315,11 +306,7 @@ function status() {
   }
   return { level, reasons, neg, bal };
 }
-const LEVELS = [
-  { cls: 'g', name: 'Zielony', text: 'W równowadze' },
-  { cls: 'a', name: 'Żółty', text: 'Uwaga — warto zwolnić' },
-  { cls: 'r', name: 'Czerwony', text: 'Czas na regenerację' },
-];
+const LEVELS = ['g', 'a', 'r'].map(cls => ({ cls, get name() { return tr(`level.${cls}.name`); }, get text() { return tr(`level.${cls}.text`); } }));
 
 /* =========================================================
    Widok: Energia
@@ -474,7 +461,7 @@ function surveyDueHtml() {
 function recoveryHtml(st) {
   const r = rankings(dkey(addDays(today0(), -29)), todayKey());
   const deps = r.deposits.length ? r.deposits.slice(0, 3)
-    : acts.filter(a => a.kind === 'd' && !a.archived).sort((a, b) => b.def - a.def).slice(0, 3).map(a => ({ id: a.id, name: a.name, mean: a.def }));
+    : acts.filter(a => a.kind === 'd' && !a.archived).sort((a, b) => b.def - a.def).slice(0, 3).map(a => ({ id: a.id, name: actName(a), mean: a.def }));
   const tomorrow = (plans[tomorrowKey()] || []).map(p => ({ ...p, a: actById(p.a) })).filter(p => p.a?.kind === 'w')
     .sort((x, y) => learned(y.a.id) - learned(x.a.id)).slice(0, 2);
   return `
@@ -484,7 +471,7 @@ function recoveryHtml(st) {
       ${deps.length ? `<p class="sub">${tr('energy.rec.deposits')}</p>
         <div class="chips">${deps.map(d => `<button class="chip" data-act="elog" data-id="${d.id}">＋ ${esc(d.name)} <small>${d.mean}</small></button>`).join('')}</div>` : ''}
       ${tomorrow.length ? `<p class="sub">${tr('energy.rec.tomorrow')}</p>
-        <ul class="plain">${tomorrow.map(p => `<li>${esc(p.a.name)} (−${learned(p.a.id)}) <button class="link" data-act="plan-del" data-id="${p.id}">${tr('energy.rec.unplan')}</button></li>`).join('')}</ul>` : ''}
+        <ul class="plain">${tomorrow.map(p => `<li>${esc(actName(p.a))} (−${learned(p.a.id)}) <button class="link" data-act="plan-del" data-id="${p.id}">${tr('energy.rec.unplan')}</button></li>`).join('')}</ul>` : ''}
       ${st.level === 2 ? `
         <div class="help">
           <button class="btn soft block" data-act="share">${tr('energy.rec.share')}</button>
@@ -501,7 +488,7 @@ function todayPlanHtml() {
       ${list.map(p => { const a = actById(p.a); return `
         <div class="logrow">
           <span class="k ${a.kind}">${a.kind === 'd' ? '+' : '−'}</span>
-          <span class="nm">${esc(a.name)}</span>
+          <span class="nm">${esc(actName(a))}</span>
           <button class="btn soft sm" data-act="plan-done" data-id="${p.id}">${tr('energy.today.done')}</button>
         </div>`; }).join('')}
     </div>`;
@@ -510,7 +497,7 @@ function todayPlanHtml() {
 // past = true (dzień z przeszłości): bez „＋ Moja wpłata / wypłata”, dotknięcie zapisuje pod oglądanym dniem.
 function quickLogHtml(dayK = null) {
   const past = dayK != null && dayK !== todayKey();
-  const btn = a => `<button class="qa ${a.kind}" data-act="elog" data-id="${a.id}"><span>${a.pinned ? `<i class="pin" aria-label="${tr('energy.pinned')}">📌</i>` : ''}${esc(a.name)}</span><small>${a.kind === 'd' ? '+' : '−'}${a.def}</small></button>`;
+  const btn = a => `<button class="qa ${a.kind}" data-act="elog" data-id="${a.id}"><span>${a.pinned ? `<i class="pin" aria-label="${tr('energy.pinned')}">📌</i>` : ''}${esc(actName(a))}</span><small>${a.kind === 'd' ? '+' : '−'}${a.def}</small></button>`;
   const q = { w: quickTop('w', TOP_N), d: quickTop('d', TOP_N) };
   const more = q.w.rest.length > 0 || q.d.rest.length > 0;
   // jedno rozwinięcie dla obu kolumn naraz
@@ -546,7 +533,7 @@ function renderQuickAdd() {
       <input type="text" id="qa-name" maxlength="60" placeholder="${tr(`energy.qa.ph.${kind}`)}" aria-label="${tr('energy.act.name')}">
       <select id="qa-cat" class="sel" aria-label="${tr('energy.act.cat')}">${Object.entries(CATS).map(([k, v]) => `<option value="${k}">${v}</option>`).join('')}</select>
       <label class="numrow">${tr('energy.act.def')} <input type="number" id="qa-def" min="1" max="100" inputmode="numeric" value="25"></label>
-      <div class="chips">${CHIPS.map(([v, l]) => `<button class="chip ${v === 25 ? 'on' : ''}" data-act="qa-chip" data-v="${v}">${l} ${v}</button>`).join('')}</div>
+      <div class="chips">${CHIPS.map(v => `<button class="chip ${v === 25 ? 'on' : ''}" data-act="qa-chip" data-v="${v}">${tr(`size.${v}`)} ${v}</button>`).join('')}</div>
       <div class="row">
         <label for="qa-pin">${tr('energy.qa.pin')}<small>${tr('energy.qa.pinHint')}</small></label>
         <span class="switch"><input type="checkbox" id="qa-pin"><span></span></span>
@@ -565,7 +552,7 @@ function renderQuickAdd() {
 // jeśli jest inna niż podstawowe — sama liczba, w kolejności wartości.
 function opChips(x) {
   const def = actById(x.a)?.def;
-  const list = CHIPS.map(([v]) => [v, CHIP_SHORT[v]]);
+  const list = CHIPS.map(v => [v, tr(`sizeShort.${v}`)]);
   if (Number.isFinite(def) && !list.some(([v]) => v === def)) list.push([def, '']);
   return list.sort((a, b) => a[0] - b[0]);
 }
@@ -575,7 +562,7 @@ function opRowHtml(x) {
         <div class="logrow col">
           <div class="logline">
             <span class="k ${x.k}">${x.k === 'd' ? '+' : '−'}${x.v}</span>
-            <span class="nm">${esc(x.n)}<small>${showTime(x.t)}</small></span>
+            <span class="nm">${esc(opName(x))}<small>${showTime(x.t)}</small></span>
             <button class="x" data-act="e-del" data-entry="${x.id}" aria-label="${tr('common.del')}">×</button>
           </div>
           <div class="chips">${opChips(x).map(([v, l]) => `<button class="chip ${x.v === v ? 'on' : ''}" data-act="e-chip" data-entry="${x.id}" data-v="${v}"${l ? '' : ` aria-label="${tr('energy.op.default', { v })}"`}>${l ? `${l} ${v}` : v}</button>`).join('')}</div>
@@ -604,7 +591,7 @@ function opsTimelineHtml(list) {
           <i class="tl-line" aria-hidden="true"></i>
           <span class="tl-hr${first ? ' edge' : ''}" style="top:0">${axisMin(f)}</span>
           ${last ? `<span class="tl-hr edge" style="top:100%">${axisMin(s0)}</span>` : ''}
-          ${ops.map(x => { const lab = tr(`energy.op.label.${x.k === 'd' ? 'd' : 'w'}`, { name: x.n, time: showTime(x.t) }); return `<button class="tl-op ${x.k === 'd' ? 'd' : 'w'}" style="top:${pct(opMin(x.t))};--s:${opSize(x.v)}px"
+          ${ops.map(x => { const lab = tr(`energy.op.label.${x.k === 'd' ? 'd' : 'w'}`, { name: opName(x), time: showTime(x.t) }); return `<button class="tl-op ${x.k === 'd' ? 'd' : 'w'}" style="top:${pct(opMin(x.t))};--s:${opSize(x.v)}px"
             data-op="${x.id}" data-time="${hhmm(x.t)}" role="slider" aria-label="${tr('energy.op.drag', { op: esc(lab) })}"
             aria-valuetext="${showTime(x.t)}" aria-valuemin="0" aria-valuemax="1439" aria-valuenow="${opMin(x.t) % DAY_MIN}">${x.k === 'd' ? '+' : '−'}</button>`; }).join('')}
         </div>
@@ -727,14 +714,14 @@ function planHtml(todayBal) {
   const sugg = (r.deposits.length ? r.deposits.map(d => actById(d.id)).filter(Boolean)
     : acts.filter(a => a.kind === 'd' && !a.archived).sort((a, b) => b.def - a.def))
     .filter(a => !inPlan.has(a.id) && !a.archived).slice(0, 3);
-  const options = kind => acts.filter(a => a.kind === kind && !a.archived).map(a => `<option value="${a.id}">${esc(a.name)} (${kind === 'd' ? '+' : '−'}${learned(a.id)})</option>`).join('');
+  const options = kind => acts.filter(a => a.kind === kind && !a.archived).map(a => `<option value="${a.id}">${esc(actName(a))} (${kind === 'd' ? '+' : '−'}${learned(a.id)})</option>`).join('');
   return `
     <div class="card">
       <h3>${tr('energy.plan.title')}</h3>
       ${list.length ? list.map(p => { const a = actById(p.a); return `
         <div class="logrow">
           <span class="k ${a.kind}">${a.kind === 'd' ? '+' : '−'}${learned(a.id)}</span>
-          <span class="nm">${esc(a.name)}</span>
+          <span class="nm">${esc(actName(a))}</span>
           <button class="x" data-act="plan-del" data-id="${p.id}" aria-label="${tr('energy.plan.del')}">×</button>
         </div>`; }).join('') : `<p class="note" style="margin:0 0 8px">${tr('energy.plan.empty')}</p>`}
       <select id="plan-select" class="sel" aria-label="${tr('energy.plan.select')}">
@@ -747,7 +734,7 @@ function planHtml(todayBal) {
         <small>${tr('energy.plan.parts', { carry: signed(carry), dep, wd })}</small>
       </div>
       ${proj <= -30 ? `<p class="warn">${tr('energy.plan.risk')}</p>` : ''}
-      ${sugg.length && proj < 30 ? `<p class="sub">${tr('energy.plan.ideas')}</p><div class="chips">${sugg.map(a => `<button class="chip" data-act="plan-sugg" data-a="${a.id}">＋ ${esc(a.name)}</button>`).join('')}</div>` : ''}
+      ${sugg.length && proj < 30 ? `<p class="sub">${tr('energy.plan.ideas')}</p><div class="chips">${sugg.map(a => `<button class="chip" data-act="plan-sugg" data-a="${a.id}">＋ ${esc(actName(a))}</button>`).join('')}</div>` : ''}
     </div>`;
 }
 
@@ -833,7 +820,7 @@ function inventoryHtml() {
   const wasOpen = !!$('#inv-fold')?.open;   // przypnij/ukryj nie zwija listy (rerender buduje ją od nowa)
   const form = a => `
     <div class="actform">
-      <input type="text" id="af-name" maxlength="60" placeholder="${tr('energy.act.name')}" value="${esc(a?.name ?? '')}">
+      <input type="text" id="af-name" maxlength="60" placeholder="${tr('energy.act.name')}" value="${esc(a ? actName(a) : '')}">
       <div class="row2">
         <select id="af-kind" class="sel"><option value="w" ${a?.kind !== 'd' ? 'selected' : ''}>${tr('energy.kind.w')}</option><option value="d" ${a?.kind === 'd' ? 'selected' : ''}>${tr('energy.kind.d')}</option></select>
         <select id="af-cat" class="sel">${Object.entries(CATS).map(([k, v]) => `<option value="${k}" ${a?.cat === k ? 'selected' : ''}>${v}</option>`).join('')}</select>
@@ -848,7 +835,7 @@ function inventoryHtml() {
   const list = kind => acts.filter(a => a.kind === kind).map(a => ed === a.id ? form(a) : `
     <div class="logrow ${a.archived ? 'arch' : ''}">
       <span class="k ${a.kind}">${a.kind === 'd' ? '+' : '−'}${a.def}</span>
-      <span class="nm">${a.pinned ? '📌 ' : ''}${esc(a.name)}<small>${tr(a.archived ? 'energy.act.subHidden' : 'energy.act.sub', { cat: CATS[a.cat] || '', v: learned(a.id) })}</small></span>
+      <span class="nm">${a.pinned ? '📌 ' : ''}${esc(actName(a))}<small>${tr(a.archived ? 'energy.act.subHidden' : 'energy.act.sub', { cat: CATS[a.cat] || '', v: learned(a.id) })}</small></span>
       ${a.archived ? '' : `<button class="link" data-act="act-pin" data-id="${a.id}" aria-pressed="${!!a.pinned}">${a.pinned ? tr('energy.act.unpin') : tr('energy.act.doPin')}</button>`}
       <button class="link" data-act="act-edit" data-id="${a.id}">${tr('energy.act.edit')}</button>
       <button class="link" data-act="${a.archived ? 'act-restore' : 'act-arch'}" data-id="${a.id}">${a.archived ? tr('energy.act.restore') : tr('energy.act.hide')}</button>
@@ -891,8 +878,8 @@ function renderSurvey() {
     ${def.items.map((q, i) => `
       <fieldset class="q">
         <legend>${i + 1}. ${esc(q)}</legend>
-        <div class="opts">${FREQ.map(([l, v]) => `
-          <label class="opt"><input type="radio" name="sq${i}" data-q="${i}" value="${v}" ${sv.answers[i] === v ? 'checked' : ''}><span>${l}</span></label>`).join('')}
+        <div class="opts">${FREQ.map(v => `
+          <label class="opt"><input type="radio" name="sq${i}" data-q="${i}" value="${v}" ${sv.answers[i] === v ? 'checked' : ''}><span>${tr(`freq.${v}`)}</span></label>`).join('')}
         </div>
       </fieldset>`).join('')}
     <p class="note">${esc(def.source)}</p>
@@ -1032,7 +1019,7 @@ function logActivity(id, k = todayKey()) {
   (elog[k] ||= []).push({ id: uid(), a: a.id, n: a.name, k: a.kind, v: a.def, t });
   saveLog();
   const when = k !== todayKey() ? ` (${fmt(parseKey(k), { day: 'numeric', month: 'short' })})` : '';
-  toast(`${a.kind === 'd' ? '➕' : '➖'} ${a.name}: ${a.kind === 'd' ? '+' : '−'}${a.def}${when}`);
+  toast(`${a.kind === 'd' ? '➕' : '➖'} ${actName(a)}: ${a.kind === 'd' ? '+' : '−'}${a.def}${when}`);
 }
 function findEntry(eid) {
   for (const [k, list] of Object.entries(elog)) { const i = list.findIndex(x => x.id === eid); if (i >= 0) return [k, i]; }
@@ -1118,7 +1105,8 @@ function energyClick(act, el) {
       if (a) {
         // zmiana typu (wpłata ↔ wypłata) zrywa powiązanie z szablonem
         if (a.kind !== kind) delete a.tpl;
-        Object.assign(a, { name, kind, cat, def });
+        // nazwa pokazana w bieżącym języku i niezmieniona → zostaje zapisana tak, jak była
+        Object.assign(a, { name: name === actName(a) ? a.name : name, kind, cat, def });
         if (pinned) a.pinned = true; else delete a.pinned;
       }
       else acts.push({ id: uid(), name, kind, cat, def, archived: false, addedAt: todayKey(), ...(pinned ? { pinned: true } : {}) });
@@ -1129,7 +1117,7 @@ function energyClick(act, el) {
       const a = actById(el.dataset.id);
       if (a) {
         if (a.pinned) delete a.pinned; else a.pinned = true;
-        saveActs(); rerender(); toast(tr(a.pinned ? 'energy.act.pinnedMsg' : 'energy.act.unpinnedMsg', { name: a.name }));
+        saveActs(); rerender(); toast(tr(a.pinned ? 'energy.act.pinnedMsg' : 'energy.act.unpinnedMsg', { name: actName(a) }));
       }
       return true;
     }

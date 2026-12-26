@@ -15,7 +15,8 @@ Przy rozbieżności z kodem źródłem prawdy jest kod i testy — wtedy popraw 
 ## Decyzje autora (nie zmieniać bez pytania)
 
 - Brak numerów telefonów pomocowych i komunikatów kryzysowych w aplikacji.
-- Skala nastroju 1–10 z opisami autora: `MOODS` w `app.js`. Skala energii 1–10 z hasłami autora: `ENERGIES` w `app.js`.
+- Skala nastroju 1–10 z opisami autora (`mood.1`–`mood.10`) i skala energii 1–10 z hasłami autora (`energyLevel.1`–`energyLevel.10`):
+  słowniki `i18n/*.js`; emotki i ładunek baterii — `MOODS`, `ENERGIES` w `app.js`.
 - Komplementy losowe, lista w `compliments.js`, edytowalna niezależnie od kodu.
 - Zachowanie importu opisane jako „do decyzji” (sekcja „Dane”) zostaje, dopóki autor nie zdecyduje inaczej.
 - Bez gier, ukrytych ekranów, stopera i ćwiczeń oddechowych.
