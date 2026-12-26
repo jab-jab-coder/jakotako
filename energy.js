@@ -294,24 +294,24 @@ function status() {
     if (b != null && b < 0) neg++; else break;
   }
   const bal = L[tk]?.balance ?? null;
-  if (neg >= 3) bump(2, `saldo na minusie od ${neg} dni`);
-  else if (neg === 2) bump(1, 'saldo na minusie od 2 dni');
-  else if (bal != null && bal <= -50) bump(1, `duży debet dziś (${signed(bal)})`);
+  if (neg >= 3) bump(2, trn('energy.why.negDays', neg));
+  else if (neg === 2) bump(1, trn('energy.why.negDays', neg));
+  else if (bal != null && bal <= -50) bump(1, tr('energy.why.debit', { bal: signed(bal) }));
 
   const ma = moodAvg(7);
   if (ma != null) {
-    if (ma <= 3.5) bump(2, `średni nastrój z 7 dni: ${round1(ma)}`);
-    else if (ma <= 5) bump(1, `średni nastrój z 7 dni: ${round1(ma)}`);
+    if (ma <= 3.5) bump(2, tr('energy.why.mood', { v: round1(ma) }));
+    else if (ma <= 5) bump(1, tr('energy.why.mood', { v: round1(ma) }));
   }
   const cbi = settings.cbiModule !== false && lastSurvey('cbi');
   if (cbi && Date.now() - cbi.t < 21 * 864e5) {
-    if (cbi.score >= 75) bump(2, `wypalenie (CBI): ${cbi.score}`);
-    else if (cbi.score >= 50) bump(1, `wypalenie (CBI): ${cbi.score}`);
+    if (cbi.score >= 75) bump(2, tr('energy.why.cbi', { v: cbi.score }));
+    else if (cbi.score >= 50) bump(1, tr('energy.why.cbi', { v: cbi.score }));
   }
   const au = lastSurvey('aut');
   if (settings.autModule && au && Date.now() - au.t < 45 * 864e5) {
-    if (au.score >= 75) bump(2, `samoocena wypalenia autystycznego: ${au.score}`);
-    else if (au.score >= 50) bump(1, `samoocena wypalenia autystycznego: ${au.score}`);
+    if (au.score >= 75) bump(2, tr('energy.why.aut', { v: au.score }));
+    else if (au.score >= 50) bump(1, tr('energy.why.aut', { v: au.score }));
   }
   return { level, reasons, neg, bal };
 }
@@ -334,7 +334,7 @@ function renderEnergy() {
   const day = L[tk] || { dep: 0, wd: 0, carryIn: 0, balance: 0 };
   ui.todayKey = todayKey();
   const head = `
-    ${dayHeadHtml('<div class="eyebrow">Energia</div><h1>Księgowość Energetyczna</h1>')}
+    ${dayHeadHtml(`<div class="eyebrow">${tr('energy.name')}</div><h1>${tr('energy.title')}</h1>`)}
     <p class="lead">${esc(fmt(parseKey(tk), { weekday: 'long', day: 'numeric', month: 'long' }))}</p>`;
 
   // Dzień z przeszłości: saldo tego dnia, dodawanie jednym dotknięciem, operacje tego dnia i saldo z 4 tygodni
@@ -345,7 +345,7 @@ function renderEnergy() {
     ${quickLogHtml(tk)}
     ${todayLogHtml(tk)}
     ${trendHtml(tk)}
-    <p class="footer"><button class="link" data-act="day-today">Wróć do dziś</button></p>
+    <p class="footer"><button class="link" data-act="day-today">${tr('energy.backToday')}</button></p>
   `;
     return;
   }
@@ -365,29 +365,29 @@ function renderEnergy() {
     ${strategiesHtml()}
     ${inventoryHtml()}
     <div class="card">
-      <h3>Wyciąg i badania</h3>
+      <h3>${tr('energy.stmtCard')}</h3>
       <div class="stack">
-        <button class="btn soft block" data-act="stmt">🧾 Wyciąg miesięczny (PDF / CSV)</button>
-        ${settings.cbiModule !== false ? '<button class="btn soft block" data-act="survey" data-type="cbi">Wypalenie osobiste (CBI)</button>' : ''}
-        ${settings.autModule ? '<button class="btn soft block" data-act="survey" data-type="aut">Samoocena wypalenia autystycznego</button>' : ''}
+        <button class="btn soft block" data-act="stmt">${tr('energy.stmtBtn')}</button>
+        ${settings.cbiModule !== false ? `<button class="btn soft block" data-act="survey" data-type="cbi">${SURVEYS.cbi.title}</button>` : ''}
+        ${settings.autModule ? `<button class="btn soft block" data-act="survey" data-type="aut">${SURVEYS.aut.title}</button>` : ''}
       </div>
     </div>
-    <p class="footer">Energy accounting — metoda Mai Toudal i Tony’ego Attwooda. Wartości są Twoje i subiektywne.</p>
+    <p class="footer">${tr('energy.footer')}</p>
   `;
 }
 
 // Zakładka Energia przy wyłączonym koncie energii: tylko badania i wyciąg.
 function surveysOnlyHtml() {
   return `
-    <header class="head"><span></span><div><div class="eyebrow">Energia</div><h1>Badania</h1></div><span></span></header>
-    <p class="lead">Konto energii jest wyłączone — włączysz je w Ustawieniach</p>
+    <header class="head"><span></span><div><div class="eyebrow">${tr('energy.name')}</div><h1>${tr('energy.surveys')}</h1></div><span></span></header>
+    <p class="lead">${tr('energy.offLead')}</p>
     ${surveyDueHtml()}
     <div class="card">
-      <h3>Wyciąg i badania</h3>
+      <h3>${tr('energy.stmtCard')}</h3>
       <div class="stack">
-        <button class="btn soft block" data-act="stmt">🧾 Wyciąg miesięczny (PDF / CSV)</button>
-        ${settings.cbiModule !== false ? '<button class="btn soft block" data-act="survey" data-type="cbi">Wypalenie osobiste (CBI)</button>' : ''}
-        ${settings.autModule ? '<button class="btn soft block" data-act="survey" data-type="aut">Samoocena wypalenia autystycznego</button>' : ''}
+        <button class="btn soft block" data-act="stmt">${tr('energy.stmtBtn')}</button>
+        ${settings.cbiModule !== false ? `<button class="btn soft block" data-act="survey" data-type="cbi">${SURVEYS.cbi.title}</button>` : ''}
+        ${settings.autModule ? `<button class="btn soft block" data-act="survey" data-type="aut">${SURVEYS.aut.title}</button>` : ''}
       </div>
     </div>`;
 }
@@ -396,25 +396,25 @@ function setupHtml() {
   const group = kind => TEMPLATES.map((t, i) => t[0] === kind ? `
       <label class="tpl"><input type="checkbox" data-tpl="${i}" checked><span>${esc(t[1])}</span><small>${t[3]}</small></label>` : '').join('');
   return `
-    <header class="head"><span></span><div><div class="eyebrow">Energia</div><h1>Konto energii</h1></div><span></span></header>
-    <p class="lead">Pierwsze uruchomienie — ok. 2 minuty</p>
+    <header class="head"><span></span><div><div class="eyebrow">${tr('energy.name')}</div><h1>${tr('energy.setup.title')}</h1></div><span></span></header>
+    <p class="lead">${tr('energy.setup.lead')}</p>
     <div class="card">
-      <h3>Jak to działa</h3>
-      <p class="note" style="margin-top:0">Wyobraź sobie konto w banku, tylko zamiast pieniędzy jest energia.
-      Niektóre czynności to <b>wypłaty</b> (zabierają energię), inne to <b>wpłaty</b> (dodają ją).
-      Każda ma wartość od 1 do 100 — Twoją, subiektywną. Saldo na plusie to rezerwa na trudniejsze dni.
-      Saldo na minusie przez kilka dni to sygnał, że warto zwolnić.</p>
+      <h3>${tr('energy.setup.how')}</h3>
+      <p class="note" style="margin-top:0">${tr('energy.setup.p1')}
+      ${tr('energy.setup.p2')}
+      ${tr('energy.setup.p3')}
+      ${tr('energy.setup.p4')}</p>
     </div>
     <div class="card">
-      <h3>➖ Wypłaty — co zabiera energię</h3>
+      <h3>${tr('energy.setup.w')}</h3>
       <div class="tpls">${group('w')}</div>
     </div>
     <div class="card">
-      <h3>➕ Wpłaty — co dodaje energię</h3>
+      <h3>${tr('energy.setup.d')}</h3>
       <div class="tpls">${group('d')}</div>
     </div>
-    <p class="note" style="text-align:center">Odznacz to, co Cię nie dotyczy. Nazwy i wartości zmienisz później.</p>
-    <button class="btn primary block" data-act="e-setup" style="margin-top:12px">Zacznij</button>
+    <p class="note" style="text-align:center">${tr('energy.setup.note')}</p>
+    <button class="btn primary block" data-act="e-setup" style="margin-top:12px">${tr('energy.setup.start')}</button>
   `;
 }
 
@@ -427,7 +427,7 @@ function balanceCard(day, st) {
       <div class="balance-top">
         <div>
           <div class="balance-n ${b < 0 ? 'neg' : ''}">${signed(b)}</div>
-          <div class="balance-t">${b > 0 ? 'Na plusie' : b < 0 ? 'Na minusie (debet)' : 'Na zero'}</div>
+          <div class="balance-t">${b > 0 ? tr('energy.bal.plus') : b < 0 ? tr('energy.bal.minus') : tr('energy.bal.zero')}</div>
         </div>
         ${lv ? `<div class="light ${lv.cls}" role="status">
           <i aria-hidden="true"></i><span><b>${lv.name}</b><br>${lv.text}</span>
@@ -438,11 +438,11 @@ function balanceCard(day, st) {
         <span class="fill ${b < 0 ? 'neg' : ''}" style="${b < 0 ? `right:50%;width:${-pct}%` : `left:50%;width:${pct}%`}"></span>
       </div>
       <div class="balance-flow">
-        <span>z wczoraj <b>${signed(day.carryIn)}</b></span>
-        <span>wpłaty <b>+${day.dep}</b></span>
-        <span>wypłaty <b>−${day.wd}</b></span>
+        <span>${tr('energy.bal.carry', { v: signed(day.carryIn) })}</span>
+        <span>${tr('energy.bal.dep', { v: `+${day.dep}` })}</span>
+        <span>${tr('energy.bal.wd', { v: `−${day.wd}` })}</span>
       </div>
-      ${st?.reasons.length ? `<p class="note">Dlaczego: ${esc(st.reasons.join(' · '))}</p>` : ''}
+      ${st?.reasons.length ? `<p class="note">${tr('energy.bal.why', { list: esc(st.reasons.join(' · ')) })}</p>` : ''}
     </section>`;
 }
 
@@ -450,8 +450,8 @@ function calibrationHtml(bal) {
   const felt = feltEnergy(todayKey());
   if (felt == null) return '';
   let msg = '';
-  if (felt <= 3 && bal >= 0) msg = 'Czujesz mało energii, choć saldo jest na plusie. Może coś niezapisanego ją zabiera — maskowanie, hałas, sen, ból? Dodaj to jako wypłatę.';
-  else if (felt >= 8 && bal <= -30) msg = 'Czujesz dużo energii mimo debetu. Świetnie — ale sprawdź, czy wartości wypłat nie są zawyżone.';
+  if (felt <= 3 && bal >= 0) msg = tr('energy.hint.low');
+  else if (felt >= 8 && bal <= -30) msg = tr('energy.hint.high');
   return msg ? `<div class="card hint">🔎 ${esc(msg)}</div>` : '';
 }
 
@@ -466,8 +466,8 @@ function surveyDueHtml() {
   if (!due.length) return '';
   return due.map(type => `
     <div class="card due">
-      <div><b>${SURVEYS[type].title}</b><br><small>${type === 'cbi' ? 'co tydzień · ok. 1 minuta' : 'raz w miesiącu · ok. 1 minuta'}</small></div>
-      <button class="btn primary" data-act="survey" data-type="${type}">Wypełnij</button>
+      <div><b>${SURVEYS[type].title}</b><br><small>${type === 'cbi' ? tr('energy.due.cbi') : tr('energy.due.aut')}</small></div>
+      <button class="btn primary" data-act="survey" data-type="${type}">${tr('energy.due.fill')}</button>
     </div>`).join('');
 }
 
@@ -479,15 +479,15 @@ function recoveryHtml(st) {
     .sort((x, y) => learned(y.a.id) - learned(x.a.id)).slice(0, 2);
   return `
     <section class="card recovery ${st.level === 2 ? 'red' : ''}">
-      <h3>${st.level === 2 ? '🛟 Tryb regeneracji' : '🌿 Czas zwolnić'}</h3>
-      ${strategies.length ? `<p class="sub">Twoje strategie</p><ul class="plain">${strategies.map(s => `<li>${esc(s)}</li>`).join('')}</ul>` : '<p class="note">Dopisz swoje strategie niżej („Moje strategie”) — pojawią się tutaj, gdy będą potrzebne.</p>'}
-      ${deps.length ? `<p class="sub">Twoje najczęstsze wpłaty</p>
+      <h3>${st.level === 2 ? tr('energy.rec.red') : tr('energy.rec.amber')}</h3>
+      ${strategies.length ? `<p class="sub">${tr('energy.rec.strategies')}</p><ul class="plain">${strategies.map(s => `<li>${esc(s)}</li>`).join('')}</ul>` : `<p class="note">${tr('energy.rec.noStrategies')}</p>`}
+      ${deps.length ? `<p class="sub">${tr('energy.rec.deposits')}</p>
         <div class="chips">${deps.map(d => `<button class="chip" data-act="elog" data-id="${d.id}">＋ ${esc(d.name)} <small>${d.mean}</small></button>`).join('')}</div>` : ''}
-      ${tomorrow.length ? `<p class="sub">Może przełożyć z jutra?</p>
-        <ul class="plain">${tomorrow.map(p => `<li>${esc(p.a.name)} (−${learned(p.a.id)}) <button class="link" data-act="plan-del" data-id="${p.id}">usuń z planu</button></li>`).join('')}</ul>` : ''}
+      ${tomorrow.length ? `<p class="sub">${tr('energy.rec.tomorrow')}</p>
+        <ul class="plain">${tomorrow.map(p => `<li>${esc(p.a.name)} (−${learned(p.a.id)}) <button class="link" data-act="plan-del" data-id="${p.id}">${tr('energy.rec.unplan')}</button></li>`).join('')}</ul>` : ''}
       ${st.level === 2 ? `
         <div class="help">
-          <button class="btn soft block" data-act="share">Wyślij podsumowanie zaufanej osobie</button>
+          <button class="btn soft block" data-act="share">${tr('energy.rec.share')}</button>
         </div>` : ''}
     </section>`;
 }
@@ -497,12 +497,12 @@ function todayPlanHtml() {
   if (!list.length) return '';
   return `
     <div class="card">
-      <h3>Zaplanowane na dziś</h3>
+      <h3>${tr('energy.today.title')}</h3>
       ${list.map(p => { const a = actById(p.a); return `
         <div class="logrow">
           <span class="k ${a.kind}">${a.kind === 'd' ? '+' : '−'}</span>
           <span class="nm">${esc(a.name)}</span>
-          <button class="btn soft sm" data-act="plan-done" data-id="${p.id}">Zrobione</button>
+          <button class="btn soft sm" data-act="plan-done" data-id="${p.id}">${tr('energy.today.done')}</button>
         </div>`; }).join('')}
     </div>`;
 }
@@ -510,53 +510,52 @@ function todayPlanHtml() {
 // past = true (dzień z przeszłości): bez „＋ Moja wpłata / wypłata”, dotknięcie zapisuje pod oglądanym dniem.
 function quickLogHtml(dayK = null) {
   const past = dayK != null && dayK !== todayKey();
-  const btn = a => `<button class="qa ${a.kind}" data-act="elog" data-id="${a.id}"><span>${a.pinned ? '<i class="pin" aria-label="przypięta">📌</i>' : ''}${esc(a.name)}</span><small>${a.kind === 'd' ? '+' : '−'}${a.def}</small></button>`;
+  const btn = a => `<button class="qa ${a.kind}" data-act="elog" data-id="${a.id}"><span>${a.pinned ? `<i class="pin" aria-label="${tr('energy.pinned')}">📌</i>` : ''}${esc(a.name)}</span><small>${a.kind === 'd' ? '+' : '−'}${a.def}</small></button>`;
   const q = { w: quickTop('w', TOP_N), d: quickTop('d', TOP_N) };
   const more = q.w.rest.length > 0 || q.d.rest.length > 0;
   // jedno rozwinięcie dla obu kolumn naraz
   const open = more && !!(settings.energyList?.open?.w || settings.energyList?.open?.d);
   const col = kind => {
     const { top, rest, total } = q[kind];
-    const label = kind === 'd' ? '+ Wpłaty' : '− Wypłaty';
-    const count = rest.length ? `<small>${open ? total : `${top.length} z ${total}`}</small>` : '';
+    const label = tr(`energy.col.${kind}`);
+    const count = rest.length ? `<small>${open ? total : tr('energy.col.count', { n: top.length, total })}</small>` : '';
     const head = more
       ? `<button class="qhead" data-act="qa-more" aria-expanded="${open}" aria-controls="qa-${kind}"><span>${label}</span>${count}</button>`
       : `<p class="qhead"><span>${label}</span>${count}</p>`;
     return `
       <div class="qcol ${kind}">
         ${head}
-        <div class="qlist" id="qa-${kind}">${(open ? [...top, ...rest] : top).map(btn).join('') || '<span class="muted">brak</span>'}</div>
-        ${past ? '' : `<button class="btn soft sm qnew" data-act="qa-new" data-kind="${kind}">＋ Moja ${kind === 'd' ? 'wpłata' : 'wypłata'}</button>`}
+        <div class="qlist" id="qa-${kind}">${(open ? [...top, ...rest] : top).map(btn).join('') || `<span class="muted">${tr('energy.col.none')}</span>`}</div>
+        ${past ? '' : `<button class="btn soft sm qnew" data-act="qa-new" data-kind="${kind}">${tr(`energy.mine.${kind}`)}</button>`}
       </div>`;
   };
   return `
     <div class="card" id="qa-card">
-      <div class="qtitle"><h3>Dodaj jednym dotknięciem</h3>${open ? '<button class="link" data-act="qa-more" aria-expanded="true" aria-controls="qa-w qa-d">Zwiń ⌃</button>' : ''}</div>
+      <div class="qtitle"><h3>${tr('energy.qa.title')}</h3>${open ? `<button class="link" data-act="qa-more" aria-expanded="true" aria-controls="qa-w qa-d">${tr('energy.qa.less')}</button>` : ''}</div>
       <div class="qcols">${col('w')}${col('d')}</div>
-      ${more ? `<button class="btn soft block qtoggle" data-act="qa-more" aria-expanded="${open}" aria-controls="qa-w qa-d">${open ? 'Zwiń do najczęstszych ⌃' : `Pokaż wszystkie (${q.w.total} · ${q.d.total}) ⌄`}</button>` : ''}
+      ${more ? `<button class="btn soft block qtoggle" data-act="qa-more" aria-expanded="${open}" aria-controls="qa-w qa-d">${open ? tr('energy.qa.toFrequent') : tr('energy.qa.all', { w: q.w.total, d: q.d.total })}</button>` : ''}
     </div>`;
 }
 
 // Arkusz „Moja wypłata / wpłata” — typ ustawiony z góry przez sekcję
 function renderQuickAdd() {
   const kind = eui.quickAdd;
-  const word = kind === 'd' ? 'wpłata' : 'wypłata';
   openSheet(`
-    <div class="sheet-head"><h2>＋ Moja ${word}</h2><button class="x" data-act="sheet-close" aria-label="Zamknij">×</button></div>
+    <div class="sheet-head"><h2>${tr(`energy.mine.${kind}`)}</h2><button class="x" data-act="sheet-close" aria-label="${tr('common.close')}">×</button></div>
     <div class="actform qaform">
-      <input type="text" id="qa-name" maxlength="60" placeholder="${kind === 'd' ? 'np. herbata w ciszy' : 'np. telefon do urzędu'}" aria-label="Nazwa czynności">
-      <select id="qa-cat" class="sel" aria-label="Kategoria">${Object.entries(CATS).map(([k, v]) => `<option value="${k}">${v}</option>`).join('')}</select>
-      <label class="numrow">Domyślna wartość (1–100) <input type="number" id="qa-def" min="1" max="100" inputmode="numeric" value="25"></label>
+      <input type="text" id="qa-name" maxlength="60" placeholder="${tr(`energy.qa.ph.${kind}`)}" aria-label="${tr('energy.act.name')}">
+      <select id="qa-cat" class="sel" aria-label="${tr('energy.act.cat')}">${Object.entries(CATS).map(([k, v]) => `<option value="${k}">${v}</option>`).join('')}</select>
+      <label class="numrow">${tr('energy.act.def')} <input type="number" id="qa-def" min="1" max="100" inputmode="numeric" value="25"></label>
       <div class="chips">${CHIPS.map(([v, l]) => `<button class="chip ${v === 25 ? 'on' : ''}" data-act="qa-chip" data-v="${v}">${l} ${v}</button>`).join('')}</div>
       <div class="row">
-        <label for="qa-pin">📌 Przypnij do skrótów<small>Będzie zawsze widoczna, niezależnie od częstości</small></label>
+        <label for="qa-pin">${tr('energy.qa.pin')}<small>${tr('energy.qa.pinHint')}</small></label>
         <span class="switch"><input type="checkbox" id="qa-pin"><span></span></span>
       </div>
     </div>
-    <p class="note">Nowa czynność jest w skrótach przez ${TOP_NEW} dni, potem — jeśli jej nie przypniesz — zostaje, gdy często jej używasz.</p>
+    <p class="note">${trn('energy.qa.note', TOP_NEW)}</p>
     <div class="stack">
-      <button class="btn primary block" data-act="qa-save" data-now="1">Zapisz i dodaj teraz</button>
-      <button class="btn soft block" data-act="qa-save">Tylko zapisz</button>
+      <button class="btn primary block" data-act="qa-save" data-now="1">${tr('energy.qa.saveNow')}</button>
+      <button class="btn soft block" data-act="qa-save">${tr('energy.qa.saveOnly')}</button>
     </div>
   `);
   setTimeout(() => $('#qa-name')?.focus(), 50);
@@ -577,9 +576,9 @@ function opRowHtml(x) {
           <div class="logline">
             <span class="k ${x.k}">${x.k === 'd' ? '+' : '−'}${x.v}</span>
             <span class="nm">${esc(x.n)}<small>${hhmm(x.t)}</small></span>
-            <button class="x" data-act="e-del" data-entry="${x.id}" aria-label="Usuń">×</button>
+            <button class="x" data-act="e-del" data-entry="${x.id}" aria-label="${tr('common.del')}">×</button>
           </div>
-          <div class="chips">${opChips(x).map(([v, l]) => `<button class="chip ${x.v === v ? 'on' : ''}" data-act="e-chip" data-entry="${x.id}" data-v="${v}"${l ? '' : ` aria-label="domyślna ${v}"`}>${l ? `${l} ${v}` : v}</button>`).join('')}</div>
+          <div class="chips">${opChips(x).map(([v, l]) => `<button class="chip ${x.v === v ? 'on' : ''}" data-act="e-chip" data-entry="${x.id}" data-v="${v}"${l ? '' : ` aria-label="${tr('energy.op.default', { v })}"`}>${l ? `${l} ${v}` : v}</button>`).join('')}</div>
         </div>`;
 }
 
@@ -594,7 +593,7 @@ const opMin = t => { const d = new Date(t); return logMin(d.getHours() * 60 + d.
 function opsTimelineHtml(list) {
   const win = slotWindows(), s0 = dayStartMin();
   const slotOf = x => { const m = opMin(x.t); return SLOTS.find(sl => m >= win[sl.id][0] && m < win[sl.id][1])?.id ?? 'evening'; };
-  return `<div class="tl tl-ops" role="group" aria-label="Operacje na osi doby od ${clockMin(s0)}">
+  return `<div class="tl tl-ops" role="group" aria-label="${tr('energy.ops.axis', { time: clockMin(s0) })}">
     ${SLOTS.map((sl, i) => {
       const [f, t] = win[sl.id];
       const pct = m => `${(100 * Math.min(1, Math.max(0, (m - f) / (t - f)))).toFixed(2)}%`;
@@ -605,8 +604,8 @@ function opsTimelineHtml(list) {
           <i class="tl-line" aria-hidden="true"></i>
           <span class="tl-hr${first ? ' edge' : ''}" style="top:0">${clockMin(f)}</span>
           ${last ? `<span class="tl-hr edge" style="top:100%">${clockMin(s0)}</span>` : ''}
-          ${ops.map(x => { const lab = `${x.k === 'd' ? 'Wpłata' : 'Wypłata'} „${x.n}”, godzina ${hhmm(x.t)}`; return `<button class="tl-op ${x.k === 'd' ? 'd' : 'w'}" style="top:${pct(opMin(x.t))};--s:${opSize(x.v)}px"
-            data-op="${x.id}" data-time="${hhmm(x.t)}" role="slider" aria-label="${esc(lab)}. Przeciągnij albo strzałki w górę i w dół, co 30 minut"
+          ${ops.map(x => { const lab = tr(`energy.op.label.${x.k === 'd' ? 'd' : 'w'}`, { name: x.n, time: hhmm(x.t) }); return `<button class="tl-op ${x.k === 'd' ? 'd' : 'w'}" style="top:${pct(opMin(x.t))};--s:${opSize(x.v)}px"
+            data-op="${x.id}" data-time="${hhmm(x.t)}" role="slider" aria-label="${tr('energy.op.drag', { op: esc(lab) })}"
             aria-valuetext="${hhmm(x.t)}" aria-valuemin="0" aria-valuemax="1439" aria-valuenow="${opMin(x.t) % DAY_MIN}">${x.k === 'd' ? '+' : '−'}</button>`; }).join('')}
         </div>
         <div class="tl-card${ops.length ? '' : ' tl-empty'}">${ops.map(opRowHtml).join('')}</div>
@@ -668,7 +667,7 @@ function opEnd(commit) {
   if (!d) return;
   opDrag = null;
   try { d.el.releasePointerCapture?.(d.pointerId); } catch { /* ignore */ }
-  if (commit && d.m !== d.m0 && opSetTime(d.id, d.m)) toast(`Godzina zmieniona: ${clockMin(d.m)}`);
+  if (commit && d.m !== d.m0 && opSetTime(d.id, d.m)) toast(tr('energy.op.moved', { time: clockMin(d.m) }));
   rerender();
 }
 document.addEventListener('pointerdown', ev => {
@@ -709,9 +708,9 @@ function todayLogHtml(dayK = todayKey()) {
   const past = dayK !== todayKey();
   return `
     <div class="card">
-      <h3>${past ? 'Operacje tego dnia' : 'Dzisiejsze operacje'}${list.length ? ` <span class="ops-sum ${opsSum(list) < 0 ? 'neg' : ''}">${signed(opsSum(list))}</span>` : ''}</h3>
+      <h3>${tr(past ? 'energy.ops.past' : 'energy.ops.today')}${list.length ? ` <span class="ops-sum ${opsSum(list) < 0 ? 'neg' : ''}">${signed(opsSum(list))}</span>` : ''}</h3>
       ${list.length ? opsTimelineHtml(list)
-      : `<p class="note" style="margin:0">${past ? 'Brak operacji tego dnia. Dotknij czynności powyżej, żeby dopisać ją do tego dnia — godzinę zmienisz, przeciągając znacznik na osi.' : 'Nic jeszcze dziś. Dotknij czynności powyżej — zapisze się z domyślną wartością, którą możesz potem zmienić.'}</p>`}
+      : `<p class="note" style="margin:0">${past ? tr('energy.ops.nonePast') : tr('energy.ops.noneToday')}</p>`}
     </div>`;
 }
 
@@ -731,24 +730,24 @@ function planHtml(todayBal) {
   const options = kind => acts.filter(a => a.kind === kind && !a.archived).map(a => `<option value="${a.id}">${esc(a.name)} (${kind === 'd' ? '+' : '−'}${learned(a.id)})</option>`).join('');
   return `
     <div class="card">
-      <h3>Budżet na jutro</h3>
+      <h3>${tr('energy.plan.title')}</h3>
       ${list.length ? list.map(p => { const a = actById(p.a); return `
         <div class="logrow">
           <span class="k ${a.kind}">${a.kind === 'd' ? '+' : '−'}${learned(a.id)}</span>
           <span class="nm">${esc(a.name)}</span>
-          <button class="x" data-act="plan-del" data-id="${p.id}" aria-label="Usuń z planu">×</button>
-        </div>`; }).join('') : '<p class="note" style="margin:0 0 8px">Dodaj, co planujesz jutro — zobaczysz prognozę salda.</p>'}
-      <select id="plan-select" class="sel" aria-label="Dodaj do planu na jutro">
-        <option value="">＋ dodaj czynność…</option>
-        <optgroup label="Wypłaty">${options('w')}</optgroup>
-        <optgroup label="Wpłaty">${options('d')}</optgroup>
+          <button class="x" data-act="plan-del" data-id="${p.id}" aria-label="${tr('energy.plan.del')}">×</button>
+        </div>`; }).join('') : `<p class="note" style="margin:0 0 8px">${tr('energy.plan.empty')}</p>`}
+      <select id="plan-select" class="sel" aria-label="${tr('energy.plan.select')}">
+        <option value="">${tr('energy.plan.add')}</option>
+        <optgroup label="${tr('energy.kinds.w')}">${options('w')}</optgroup>
+        <optgroup label="${tr('energy.kinds.d')}">${options('d')}</optgroup>
       </select>
       <div class="proj ${proj < 0 ? 'neg' : ''}">
-        Prognoza na koniec jutra: <b>${signed(proj)}</b>
-        <small>(z dziś ${signed(carry)} · +${dep} · −${wd})</small>
+        ${tr('energy.plan.proj', { v: signed(proj) })}
+        <small>${tr('energy.plan.parts', { carry: signed(carry), dep, wd })}</small>
       </div>
-      ${proj <= -30 ? '<p class="warn">⚠️ Ryzyko debetu. Dodaj wpłatę albo przełóż jedną z większych wypłat.</p>' : ''}
-      ${sugg.length && proj < 30 ? `<p class="sub">Propozycje wpłat</p><div class="chips">${sugg.map(a => `<button class="chip" data-act="plan-sugg" data-a="${a.id}">＋ ${esc(a.name)}</button>`).join('')}</div>` : ''}
+      ${proj <= -30 ? `<p class="warn">${tr('energy.plan.risk')}</p>` : ''}
+      ${sugg.length && proj < 30 ? `<p class="sub">${tr('energy.plan.ideas')}</p><div class="chips">${sugg.map(a => `<button class="chip" data-act="plan-sugg" data-a="${a.id}">＋ ${esc(a.name)}</button>`).join('')}</div>` : ''}
     </div>`;
 }
 
@@ -783,7 +782,7 @@ function trendHtml(tk = todayKey()) {
     if (i < 0) continue;
     const x = l + cw * (i + 0.5);
     s += `<path d="M${x} ${t - 14}l5 5-5 5-5-5z" class="mk ${sv.type}"/>`;
-    s += `<text x="${x}" y="${t - 16}" text-anchor="middle" class="mkt">${sv.type === 'cbi' ? 'CBI' : 'AB'} ${sv.score}</text>`;
+    s += `<text x="${x}" y="${t - 16}" text-anchor="middle" class="mkt">${sv.type === 'cbi' ? 'CBI' : tr('energy.trend.markAut')} ${sv.score}</text>`;
   }
   [0, 7, 14, 21, 27].forEach(i => {
     const d = parseKey(days[i]);
@@ -791,10 +790,10 @@ function trendHtml(tk = todayKey()) {
   });
   return `
     <div class="card chart-card">
-      <h3 style="padding:0 8px">Saldo z 4 tygodni${past ? ` <small>do ${end.getDate()}.${pad2(end.getMonth() + 1)}</small>` : ''}</h3>
-      <svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Saldo energii z ${past ? `28 dni do ${esc(fmt(end, { day: 'numeric', month: 'long' }))}` : 'ostatnich 28 dni'}">${s}</svg>
+      <h3 style="padding:0 8px">${past ? tr('energy.trend.titleTo', { date: `${end.getDate()}.${pad2(end.getMonth() + 1)}` }) : tr('energy.trend.title')}</h3>
+      <svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${past ? tr('energy.trend.ariaTo', { date: esc(fmt(end, { day: 'numeric', month: 'long' })) }) : tr('energy.trend.aria')}">${s}</svg>
       <div class="legend">
-        <span><i class="bpos-i"></i>na plusie</span><span><i class="bneg-i"></i>na minusie</span><span>◆ wyniki badań</span>
+        <span><i class="bpos-i"></i>${tr('energy.trend.plus')}</span><span><i class="bneg-i"></i>${tr('energy.trend.minus')}</span><span>${tr('energy.trend.surveys')}</span>
       </div>
     </div>`;
 }
@@ -804,27 +803,27 @@ function rankingHtml() {
   const r = rankings(dkey(addDays(today0(), -29)), tk);
   const fading = fadingDeposits();
   if (!r.drains.length && !r.deposits.length) return '';
-  const row = (x, sign) => `<li><span>${esc(x.name)}</span><small>${x.count}× · śr. ${sign}${x.mean} · razem ${sign}${x.total}</small></li>`;
+  const row = (x, sign) => `<li><span>${esc(x.name)}</span><small>${tr('energy.rank.row', { n: x.count, mean: `${sign}${x.mean}`, total: `${sign}${x.total}` })}</small></li>`;
   return `
     <div class="card">
-      <h3>Ranking z 30 dni</h3>
-      ${r.drains.length ? `<p class="sub">Najczęstsze wypłaty</p><ol class="rank">${r.drains.map(x => row(x, '−')).join('')}</ol>` : ''}
-      ${r.deposits.length ? `<p class="sub">Najczęstsze wpłaty</p><ol class="rank">${r.deposits.map(x => row(x, '+')).join('')}</ol>` : ''}
-      ${fading.length ? `<p class="sub">Wpłaty, które słabną</p>
+      <h3>${tr('energy.rank.title')}</h3>
+      ${r.drains.length ? `<p class="sub">${tr('energy.rank.w')}</p><ol class="rank">${r.drains.map(x => row(x, '−')).join('')}</ol>` : ''}
+      ${r.deposits.length ? `<p class="sub">${tr('energy.rank.d')}</p><ol class="rank">${r.deposits.map(x => row(x, '+')).join('')}</ol>` : ''}
+      ${fading.length ? `<p class="sub">${tr('energy.rank.fading')}</p>
         <ul class="plain">${fading.map(f => `<li>${esc(f.name)}: ${f.from} → ${f.to}</li>`).join('')}</ul>
-        <p class="note">Gdy to, co zwykle pomaga, przestaje działać, bywa to wczesny sygnał wypalenia.</p>` : ''}
+        <p class="note">${tr('energy.rank.fadingNote')}</p>` : ''}
     </div>`;
 }
 
 function strategiesHtml() {
   return `
     <details class="card fold">
-      <summary><h3>Moje strategie</h3><small>${strategies.length}</small></summary>
-      <p class="note" style="margin-top:0">Zapisz, co pomaga Ci wrócić do równowagi — gdy czujesz się dobrze. Pojawią się, gdy status zmieni się na żółty lub czerwony.</p>
-      ${strategies.map((s, i) => `<div class="logrow"><span class="nm">${esc(s)}</span><button class="x" data-act="strat-del" data-i="${i}" aria-label="Usuń">×</button></div>`).join('')}
+      <summary><h3>${tr('energy.strat.title')}</h3><small>${strategies.length}</small></summary>
+      <p class="note" style="margin-top:0">${tr('energy.strat.note')}</p>
+      ${strategies.map((s, i) => `<div class="logrow"><span class="nm">${esc(s)}</span><button class="x" data-act="strat-del" data-i="${i}" aria-label="${tr('common.del')}">×</button></div>`).join('')}
       <div class="addrow">
-        <input type="text" id="strat-input" maxlength="120" placeholder="np. słuchawki + ciemny pokój na 30 min">
-        <button class="btn soft" data-act="strat-add">Dodaj</button>
+        <input type="text" id="strat-input" maxlength="120" placeholder="${tr('energy.strat.ph')}">
+        <button class="btn soft" data-act="strat-add">${tr('common.add')}</button>
       </div>
     </details>`;
 }
@@ -834,32 +833,32 @@ function inventoryHtml() {
   const wasOpen = !!$('#inv-fold')?.open;   // przypnij/ukryj nie zwija listy (rerender buduje ją od nowa)
   const form = a => `
     <div class="actform">
-      <input type="text" id="af-name" maxlength="60" placeholder="Nazwa czynności" value="${esc(a?.name ?? '')}">
+      <input type="text" id="af-name" maxlength="60" placeholder="${tr('energy.act.name')}" value="${esc(a?.name ?? '')}">
       <div class="row2">
-        <select id="af-kind" class="sel"><option value="w" ${a?.kind !== 'd' ? 'selected' : ''}>➖ Wypłata</option><option value="d" ${a?.kind === 'd' ? 'selected' : ''}>➕ Wpłata</option></select>
+        <select id="af-kind" class="sel"><option value="w" ${a?.kind !== 'd' ? 'selected' : ''}>${tr('energy.kind.w')}</option><option value="d" ${a?.kind === 'd' ? 'selected' : ''}>${tr('energy.kind.d')}</option></select>
         <select id="af-cat" class="sel">${Object.entries(CATS).map(([k, v]) => `<option value="${k}" ${a?.cat === k ? 'selected' : ''}>${v}</option>`).join('')}</select>
       </div>
-      <label class="numrow">Domyślna wartość (1–100) <input type="number" id="af-def" min="1" max="100" value="${a?.def ?? 25}"></label>
-      <label class="numrow">📌 Przypięta do skrótów <input type="checkbox" id="af-pin" class="chk" ${a?.pinned ? 'checked' : ''}></label>
+      <label class="numrow">${tr('energy.act.def')} <input type="number" id="af-def" min="1" max="100" value="${a?.def ?? 25}"></label>
+      <label class="numrow">${tr('energy.act.pin')} <input type="checkbox" id="af-pin" class="chk" ${a?.pinned ? 'checked' : ''}></label>
       <div class="actions">
-        <button class="btn ghost" data-act="act-cancel">Anuluj</button>
-        <button class="btn primary" data-act="act-save" data-id="${a?.id ?? ''}">${a ? 'Zapisz' : 'Dodaj'}</button>
+        <button class="btn ghost" data-act="act-cancel">${tr('common.cancel')}</button>
+        <button class="btn primary" data-act="act-save" data-id="${a?.id ?? ''}">${tr(a ? 'common.save' : 'common.add')}</button>
       </div>
     </div>`;
   const list = kind => acts.filter(a => a.kind === kind).map(a => ed === a.id ? form(a) : `
     <div class="logrow ${a.archived ? 'arch' : ''}">
       <span class="k ${a.kind}">${a.kind === 'd' ? '+' : '−'}${a.def}</span>
-      <span class="nm">${a.pinned ? '📌 ' : ''}${esc(a.name)}<small>${CATS[a.cat] || ''} · nauczone ${learned(a.id)}${a.archived ? ' · ukryta' : ''}</small></span>
-      ${a.archived ? '' : `<button class="link" data-act="act-pin" data-id="${a.id}" aria-pressed="${!!a.pinned}">${a.pinned ? 'odepnij' : 'przypnij'}</button>`}
-      <button class="link" data-act="act-edit" data-id="${a.id}">edytuj</button>
-      <button class="link" data-act="${a.archived ? 'act-restore' : 'act-arch'}" data-id="${a.id}">${a.archived ? 'przywróć' : 'ukryj'}</button>
+      <span class="nm">${a.pinned ? '📌 ' : ''}${esc(a.name)}<small>${tr(a.archived ? 'energy.act.subHidden' : 'energy.act.sub', { cat: CATS[a.cat] || '', v: learned(a.id) })}</small></span>
+      ${a.archived ? '' : `<button class="link" data-act="act-pin" data-id="${a.id}" aria-pressed="${!!a.pinned}">${a.pinned ? tr('energy.act.unpin') : tr('energy.act.doPin')}</button>`}
+      <button class="link" data-act="act-edit" data-id="${a.id}">${tr('energy.act.edit')}</button>
+      <button class="link" data-act="${a.archived ? 'act-restore' : 'act-arch'}" data-id="${a.id}">${a.archived ? tr('energy.act.restore') : tr('energy.act.hide')}</button>
     </div>`).join('');
   return `
     <details class="card fold" id="inv-fold" ${ed || wasOpen ? 'open' : ''}>
-      <summary><h3>Moje czynności</h3><small>${acts.filter(a => !a.archived).length}</small></summary>
-      <p class="sub">Wypłaty</p>${list('w')}
-      <p class="sub">Wpłaty</p>${list('d')}
-      ${ed === 'new' ? form(null) : '<button class="btn soft block" data-act="act-new" style="margin-top:10px">＋ Nowa czynność</button>'}
+      <summary><h3>${tr('energy.act.list')}</h3><small>${acts.filter(a => !a.archived).length}</small></summary>
+      <p class="sub">${tr('energy.kinds.w')}</p>${list('w')}
+      <p class="sub">${tr('energy.kinds.d')}</p>${list('d')}
+      ${ed === 'new' ? form(null) : `<button class="btn soft block" data-act="act-new" style="margin-top:10px">${tr('energy.act.new')}</button>`}
     </details>`;
 }
 
@@ -887,7 +886,7 @@ function renderSurvey() {
   const sv = eui.survey, def = SURVEYS[sv.type];
   const done = sv.answers.filter(a => a != null).length;
   openSheet(`
-    <div class="sheet-head"><h2>${def.title}</h2><button class="x" data-act="sheet-close" aria-label="Zamknij">×</button></div>
+    <div class="sheet-head"><h2>${def.title}</h2><button class="x" data-act="sheet-close" aria-label="${tr('common.close')}">×</button></div>
     <p class="note" style="margin-top:0">${def.intro}</p>
     ${def.items.map((q, i) => `
       <fieldset class="q">
@@ -897,25 +896,25 @@ function renderSurvey() {
         </div>
       </fieldset>`).join('')}
     <p class="note">${esc(def.source)}</p>
-    <button class="btn primary block" data-act="sv-submit" ${done < def.items.length ? 'disabled' : ''}>Zapisz wynik (${done}/${def.items.length})</button>
+    <button class="btn primary block" data-act="sv-submit" ${done < def.items.length ? 'disabled' : ''}>${tr('energy.sv.save', { n: done, total: def.items.length })}</button>
   `);
 }
 
 function surveyResult(rec) {
   const def = SURVEYS[rec.type];
-  const band = rec.score >= 75 ? ['r', 'Wysoki poziom', 'Rozważ rozmowę ze specjalistą (psychiatra, psycholog) i ogranicz wypłaty energii.']
-    : rec.score >= 50 ? ['a', 'Umiarkowany poziom', 'Warto zaplanować więcej wpłat energii i przyjrzeć się największym wypłatom.']
-    : ['g', 'Niski poziom', 'Wypalenie nie wygląda teraz na duży problem.'];
+  const band = rec.score >= 75 ? ['r', tr('energy.sv.high'), tr('energy.sv.highTxt')]
+    : rec.score >= 50 ? ['a', tr('energy.sv.mid'), tr('energy.sv.midTxt')]
+    : ['g', tr('energy.sv.low'), tr('energy.sv.lowTxt')];
   const prev = surveys.filter(s => s.type === rec.type && s.id !== rec.id).sort((a, b) => b.t - a.t)[0];
   openSheet(`
-    <div class="sheet-head"><h2>${def.title}</h2><button class="x" data-act="sheet-close" aria-label="Zamknij">×</button></div>
+    <div class="sheet-head"><h2>${def.title}</h2><button class="x" data-act="sheet-close" aria-label="${tr('common.close')}">×</button></div>
     <div class="result ${band[0]}">
       <div class="score">${rec.score}<small>/100</small></div>
       <div><b>${band[1]}</b><br>${band[2]}</div>
     </div>
-    ${prev ? `<p class="note">Poprzednio (${esc(fmt(new Date(prev.t), { day: 'numeric', month: 'long' }))}): ${prev.score}</p>` : ''}
-    <p class="note">${esc(def.source)} Progi 50 i 75 są orientacyjne. To narzędzie do samoobserwacji, nie diagnoza.</p>
-    <button class="btn primary block" data-act="sheet-close">Gotowe</button>
+    ${prev ? `<p class="note">${tr('energy.sv.prev', { date: esc(fmt(new Date(prev.t), { day: 'numeric', month: 'long' })), v: prev.score })}</p>` : ''}
+    <p class="note">${esc(def.source)} ${tr('energy.sv.note')}</p>
+    <button class="btn primary block" data-act="sheet-close">${tr('energy.sv.ok')}</button>
   `);
 }
 
@@ -950,34 +949,34 @@ function renderStatement() {
   const withMeds = settings.meds?.share && meds.length > 0;   // leki tylko po zaznaczeniu
   openSheet(`
     <div class="sheet-head noprint">
-      <button class="icon-btn" data-act="stmt-prev" aria-label="Poprzedni miesiąc">‹</button>
-      <h2>Wyciąg</h2>
-      <button class="icon-btn" data-act="stmt-next" aria-label="Następny miesiąc" ${isCur ? 'disabled' : ''}>›</button>
-      <button class="x" data-act="sheet-close" aria-label="Zamknij">×</button>
+      <button class="icon-btn" data-act="stmt-prev" aria-label="${tr('energy.st.prev')}">‹</button>
+      <h2>${tr('energy.st.head')}</h2>
+      <button class="icon-btn" data-act="stmt-next" aria-label="${tr('energy.st.next')}" ${isCur ? 'disabled' : ''}>›</button>
+      <button class="x" data-act="sheet-close" aria-label="${tr('common.close')}">×</button>
     </div>
     ${medsStatementToggle()}
     <div class="stmt">
-      <h2 class="ptitle">JakoTako — wyciąg: ${esc(title)}</h2>
+      <h2 class="ptitle">${tr('energy.st.title', { month: esc(title) })}</h2>
       <div class="stats">
-        <div class="stat"><div class="n">${round1(m.mood)}</div><div class="t">śr. nastrój</div></div>
-        <div class="stat"><div class="n">${round1(m.energy)}</div><div class="t">śr. energia</div></div>
-        <div class="stat"><div class="n">${m.negDays}</div><div class="t">dni na minusie</div></div>
+        <div class="stat"><div class="n">${round1(m.mood)}</div><div class="t">${tr('energy.st.mood')}</div></div>
+        <div class="stat"><div class="n">${round1(m.energy)}</div><div class="t">${tr('energy.st.energy')}</div></div>
+        <div class="stat"><div class="n">${m.negDays}</div><div class="t">${trn('energy.st.neg', m.negDays)}</div></div>
       </div>
-      <p class="note">Wpłaty razem <b>+${m.dep}</b> · wypłaty razem <b>−${m.wd}</b> · przeniesienie salda ${Math.round((settings.carry ?? 0.5) * 100)}%</p>
-      ${m.sv.length ? `<h3>Badania</h3><ul class="plain">${m.sv.map(s => `<li>${esc(fmt(new Date(s.t), { day: 'numeric', month: 'short' }))} — ${SURVEYS[s.type].title}: <b>${s.score}</b>/100</li>`).join('')}</ul>` : ''}
-      ${m.rank.drains.length ? `<h3>Najczęstsze wypłaty</h3><ol class="rank">${m.rank.drains.map(x => `<li><span>${esc(x.name)}</span><small>${x.count}× · razem −${x.total}</small></li>`).join('')}</ol>` : ''}
-      ${m.rank.deposits.length ? `<h3>Najczęstsze wpłaty</h3><ol class="rank">${m.rank.deposits.map(x => `<li><span>${esc(x.name)}</span><small>${x.count}× · razem +${x.total}</small></li>`).join('')}</ol>` : ''}
+      <p class="note">${tr('energy.st.sums', { dep: m.dep, wd: m.wd, pct: Math.round((settings.carry ?? 0.5) * 100) })}</p>
+      ${m.sv.length ? `<h3>${tr('energy.surveys')}</h3><ul class="plain">${m.sv.map(s => `<li>${esc(fmt(new Date(s.t), { day: 'numeric', month: 'short' }))} — ${SURVEYS[s.type].title}: <b>${s.score}</b>/100</li>`).join('')}</ul>` : ''}
+      ${m.rank.drains.length ? `<h3>${tr('energy.rank.w')}</h3><ol class="rank">${m.rank.drains.map(x => `<li><span>${esc(x.name)}</span><small>${tr('energy.st.rank', { n: x.count, total: `−${x.total}` })}</small></li>`).join('')}</ol>` : ''}
+      ${m.rank.deposits.length ? `<h3>${tr('energy.rank.d')}</h3><ol class="rank">${m.rank.deposits.map(x => `<li><span>${esc(x.name)}</span><small>${tr('energy.st.rank', { n: x.count, total: `+${x.total}` })}</small></li>`).join('')}</ol>` : ''}
       ${medsStatementHtml(m.rows.map(r => r.k))}
-      <h3>Dzień po dniu</h3>
+      <h3>${tr('energy.st.days')}</h3>
       <table class="tbl">
-        <thead><tr><th>Dzień</th><th>Nastrój</th><th>Energia</th><th>+</th><th>−</th><th>Saldo</th>${withMeds ? '<th>Leki</th>' : ''}</tr></thead>
-        <tbody>${m.rows.map(r => `<tr><td>${parseKey(r.k).getDate()}</td><td>${round1(r.mood)}</td><td>${round1(r.energy)}</td><td>${r.dep || ''}</td><td>${r.wd || ''}</td><td class="${r.bal < 0 ? 'neg' : ''}">${r.bal == null ? '–' : signed(r.bal)}</td>${withMeds ? `<td>${medsDayCell(r.k)}</td>` : ''}</tr>`).join('') || `<tr><td colspan="${withMeds ? 7 : 6}">Brak danych</td></tr>`}</tbody>
+        <thead><tr><th>${tr('energy.st.day')}</th><th>${tr('energy.st.moodCol')}</th><th>${tr('energy.name')}</th><th>+</th><th>−</th><th>${tr('energy.st.bal')}</th>${withMeds ? `<th>${tr('energy.st.meds')}</th>` : ''}</tr></thead>
+        <tbody>${m.rows.map(r => `<tr><td>${parseKey(r.k).getDate()}</td><td>${round1(r.mood)}</td><td>${round1(r.energy)}</td><td>${r.dep || ''}</td><td>${r.wd || ''}</td><td class="${r.bal < 0 ? 'neg' : ''}">${r.bal == null ? '–' : signed(r.bal)}</td>${withMeds ? `<td>${medsDayCell(r.k)}</td>` : ''}</tr>`).join('') || `<tr><td colspan="${withMeds ? 7 : 6}">${tr('energy.st.none')}</td></tr>`}</tbody>
       </table>
-      <p class="note">Nastrój i energia: samoocena 1–10. Wpłaty/wypłaty: subiektywne wartości 1–100 (energy accounting). ${withMeds ? ' Leki: wzięte / zaplanowane dawki (bez pominiętych świadomie).' : ''} Dane wyłącznie z urządzenia użytkownika; to nie jest dokumentacja medyczna.</p>
+      <p class="note">${tr('energy.st.note')} ${withMeds ? ` ${tr('energy.st.noteMeds')}` : ''} ${tr('energy.st.noteEnd')}</p>
     </div>
     <div class="stack noprint" style="margin-top:12px">
-      <button class="btn primary block" data-act="stmt-print">Drukuj / zapisz jako PDF</button>
-      <button class="btn soft block" data-act="stmt-csv">Pobierz CSV</button>
+      <button class="btn primary block" data-act="stmt-print">${tr('energy.st.print')}</button>
+      <button class="btn soft block" data-act="stmt-csv">${tr('energy.st.csv')}</button>
     </div>
   `);
 }
@@ -1005,18 +1004,18 @@ async function shareSummary() {
   const cbi = settings.cbiModule !== false && lastSurvey('cbi');
   const ma = moodAvg(7);
   const text = [
-    'JakoTako — krótkie podsumowanie',
-    `Status: ${LEVELS[st.level].name.toLowerCase()} (${LEVELS[st.level].text.toLowerCase()})`,
-    st.bal != null ? `Saldo energii dziś: ${signed(st.bal)}${st.neg ? `, na minusie od ${st.neg} dni` : ''}` : '',
-    ma != null ? `Średni nastrój z 7 dni: ${round1(ma)}/10` : '',
-    cbi ? `Ostatni wynik wypalenia (CBI): ${cbi.score}/100` : '',
+    tr('energy.share.title'),
+    tr('energy.share.status', { name: LEVELS[st.level].name.toLowerCase(), text: LEVELS[st.level].text.toLowerCase() }),
+    st.bal == null ? '' : st.neg ? trn('energy.share.balNeg', st.neg, { bal: signed(st.bal) }) : tr('energy.share.bal', { bal: signed(st.bal) }),
+    ma != null ? tr('energy.share.mood', { v: round1(ma) }) : '',
+    cbi ? tr('energy.share.cbi', { v: cbi.score }) : '',
     medsShareLine(),
-    'Potrzebuję teraz trochę wsparcia.',
+    tr('energy.share.help'),
   ].filter(Boolean).join('\n');
   try {
     if (navigator.share) { await navigator.share({ text }); return; }
     await navigator.clipboard.writeText(text);
-    toast('Skopiowano — wklej w wiadomości');
+    toast(tr('energy.share.copied'));
   } catch { /* anulowano */ }
 }
 
@@ -1045,10 +1044,10 @@ function energyClick(act, el) {
     case 'go-energy': show('energy'); return true;   // ten sam dzień co na Dziś (wspólne ui.day)
     case 'e-setup': {
       const picked = [...document.querySelectorAll('[data-tpl]')].filter(c => c.checked).map(c => TEMPLATES[Number(c.dataset.tpl)]);
-      if (!picked.length) { toast('Wybierz przynajmniej jedną czynność'); return true; }
+      if (!picked.length) { toast(tr('energy.setup.none')); return true; }
       acts = picked.map(([kind, name, cat, def, tpl]) => ({ id: uid(), name, kind, cat, def, archived: false, tpl }));
       saveActs(); renderEnergy(); window.scrollTo({ top: 0 });
-      toast('Konto energii gotowe');
+      toast(tr('energy.setup.ready'));
       return true;
     }
     case 'elog': logActivity(el.dataset.id, ui.view === 'energy' ? energyDayKey() : todayKey()); rerender(); return true;
@@ -1112,7 +1111,7 @@ function energyClick(act, el) {
     case 'act-save': {
       const name = $('#af-name').value.trim();
       const def = Math.max(1, Math.min(100, Math.round(Number($('#af-def').value) || 25)));
-      if (!name) { toast('Podaj nazwę'); return true; }
+      if (!name) { toast(tr('energy.act.noName')); return true; }
       const kind = $('#af-kind').value, cat = $('#af-cat').value;
       const pinned = !!$('#af-pin')?.checked;
       const a = actById(el.dataset.id);
@@ -1123,14 +1122,14 @@ function energyClick(act, el) {
         if (pinned) a.pinned = true; else delete a.pinned;
       }
       else acts.push({ id: uid(), name, kind, cat, def, archived: false, addedAt: todayKey(), ...(pinned ? { pinned: true } : {}) });
-      saveActs(); eui.editAct = null; rerender(); navLayerClosed('act'); toast('Zapisano czynność');
+      saveActs(); eui.editAct = null; rerender(); navLayerClosed('act'); toast(tr('energy.act.saved'));
       return true;
     }
     case 'act-pin': {
       const a = actById(el.dataset.id);
       if (a) {
         if (a.pinned) delete a.pinned; else a.pinned = true;
-        saveActs(); rerender(); toast(a.pinned ? `📌 Przypięto: ${a.name}` : `Odpięto: ${a.name}`);
+        saveActs(); rerender(); toast(tr(a.pinned ? 'energy.act.pinnedMsg' : 'energy.act.unpinnedMsg', { name: a.name }));
       }
       return true;
     }
@@ -1153,14 +1152,14 @@ function energyClick(act, el) {
       const kind = eui.quickAdd;
       if (!kind) return true;
       const name = $('#qa-name').value.trim();
-      if (!name) { toast('Podaj nazwę'); $('#qa-name').focus(); return true; }
+      if (!name) { toast(tr('energy.act.noName')); $('#qa-name').focus(); return true; }
       const def = Math.max(1, Math.min(100, Math.round(Number($('#qa-def').value) || 25)));
       const cat = CATS[$('#qa-cat').value] ? $('#qa-cat').value : 'emoc';
       const a = { id: uid(), name: name.slice(0, 60), kind, cat, def, archived: false, addedAt: todayKey() };
       if ($('#qa-pin').checked) a.pinned = true;
       acts.push(a); saveActs();
       closeSheet();
-      if (el.dataset.now) logActivity(a.id); else toast(`Dodano: ${a.name}`);
+      if (el.dataset.now) logActivity(a.id); else toast(tr('energy.act.added', { name: a.name }));
       rerender(); return true;
     }
     case 'act-arch': case 'act-restore': {
@@ -1182,22 +1181,22 @@ function energyChange(t) {
     const def = SURVEYS[eui.survey.type];
     const done = eui.survey.answers.filter(a => a != null).length;
     const btn = $('[data-act="sv-submit"]');
-    if (btn) { btn.disabled = done < def.items.length; btn.textContent = `Zapisz wynik (${done}/${def.items.length})`; }
+    if (btn) { btn.disabled = done < def.items.length; btn.textContent = tr('energy.sv.save', { n: done, total: def.items.length }); }
     return true;
   }
   if (t.id === 'qaMode') {
     settings.energyList = { ...(settings.energyList || {}), mode: t.value === 'fixed' ? 'fixed' : 'freq' };
-    store(KEY_SETTINGS, settings); toast('Zapisano'); return true;
+    store(KEY_SETTINGS, settings); toast(tr('common.saved')); return true;
   }
-  if (t.id === 'carry') { settings.carry = Number(t.value); store(KEY_SETTINGS, settings); toast('Zapisano'); return true; }
-  if (t.id === 'energyModule') { settings.energyModule = t.checked; store(KEY_SETTINGS, settings); tutApplyModules(); toast(t.checked ? 'Moduł włączony' : 'Moduł wyłączony'); return true; }
-  if (t.id === 'cbiModule') { settings.cbiModule = t.checked; store(KEY_SETTINGS, settings); tutApplyModules(); toast(t.checked ? 'Moduł włączony' : 'Moduł wyłączony'); return true; }
-  if (t.id === 'autModule') { settings.autModule = t.checked; store(KEY_SETTINGS, settings); tutApplyModules(); toast(t.checked ? 'Moduł włączony' : 'Moduł wyłączony'); return true; }
+  if (t.id === 'carry') { settings.carry = Number(t.value); store(KEY_SETTINGS, settings); toast(tr('common.saved')); return true; }
+  if (t.id === 'energyModule') { settings.energyModule = t.checked; store(KEY_SETTINGS, settings); tutApplyModules(); toast(tr(t.checked ? 'common.moduleOn' : 'common.moduleOff')); return true; }
+  if (t.id === 'cbiModule') { settings.cbiModule = t.checked; store(KEY_SETTINGS, settings); tutApplyModules(); toast(tr(t.checked ? 'common.moduleOn' : 'common.moduleOff')); return true; }
+  if (t.id === 'autModule') { settings.autModule = t.checked; store(KEY_SETTINGS, settings); tutApplyModules(); toast(tr(t.checked ? 'common.moduleOn' : 'common.moduleOff')); return true; }
   if (t.name === 'defMode') {
     settings.defaults = { ...DEFAULT_SETTINGS.defaults, ...(settings.defaults || {}), mode: t.value };
     store(KEY_SETTINGS, settings);
     document.querySelectorAll('.def-own input').forEach(i => { i.disabled = t.value !== 'custom'; });
-    toast('Zapisano'); return true;
+    toast(tr('common.saved')); return true;
   }
   if (t.id === 'def-v' || t.id === 'def-e') {
     const f = t.id === 'def-v' ? 'v' : 'e';
@@ -1205,7 +1204,7 @@ function energyChange(t) {
     const n = Math.round(Number(t.value));
     if (!t.value || !Number.isFinite(n)) { t.value = d[f]; return true; }
     d[f] = Math.max(1, Math.min(10, n)); t.value = d[f];
-    store(KEY_SETTINGS, settings); toast('Zapisano'); return true;
+    store(KEY_SETTINGS, settings); toast(tr('common.saved')); return true;
   }
   return false;
 }
@@ -1218,32 +1217,32 @@ function energySettingsHtml() {
         <label class="def-opt"><input type="radio" name="defMode" value="${val}" ${d.mode === val ? 'checked' : ''}><span>${label}${hint ? `<small>${hint}</small>` : ''}</span></label>`;
   return `
     <div class="card" data-sec="Energia i Ankiety">
-      <h3>Energia i Ankiety</h3>
+      <h3>${tr('energy.set.title')}</h3>
       <div class="row">
-        <label for="energyModule">Konto energii<small>Wpłaty, wypłaty i saldo dnia (energy accounting)</small></label>
+        <label for="energyModule">${tr('energy.set.account')}<small>${tr('energy.set.accountHint')}</small></label>
         <span class="switch"><input type="checkbox" id="energyModule" ${settings.energyModule !== false ? 'checked' : ''}><span></span></span>
       </div>
       <div class="row">
-        <label for="carry">Przeniesienie salda<small>Ile wczorajszego salda (plus lub minus) przechodzi na dziś</small></label>
+        <label for="carry">${tr('energy.set.carry')}<small>${tr('energy.set.carryHint')}</small></label>
         <select id="carry" class="sel narrow">${[0, 0.25, 0.5, 0.75].map(v => `<option value="${v}" ${c === v ? 'selected' : ''}>${v * 100}%</option>`).join('')}</select>
       </div>
       <div class="row">
-        <label for="qaMode">Skróty wpłat i wypłat<small>Które czynności widać na karcie „Dodaj jednym dotknięciem” (przypięte są zawsze)</small></label>
-        <select id="qaMode" class="sel narrow"><option value="freq" ${settings.energyList?.mode !== 'fixed' ? 'selected' : ''}>Najczęstsze</option><option value="fixed" ${settings.energyList?.mode === 'fixed' ? 'selected' : ''}>Stała kolejność</option></select>
+        <label for="qaMode">${tr('energy.set.short')}<small>${tr('energy.set.shortHint')}</small></label>
+        <select id="qaMode" class="sel narrow"><option value="freq" ${settings.energyList?.mode !== 'fixed' ? 'selected' : ''}>${tr('energy.set.freq')}</option><option value="fixed" ${settings.energyList?.mode === 'fixed' ? 'selected' : ''}>${tr('energy.set.fixed')}</option></select>
       </div>
       <div class="def-block">
-        <div class="def-title">Wartości domyślne<small>Od czego startują suwaki na ekranie Dziś</small></div>${opt('last', 'Jak poprzedni pomiar')}${opt('five', '5 i 5, bo to nic nie znaczy')}${opt('custom', 'Twoje ustawienia:')}
+        <div class="def-title">${tr('energy.set.def')}<small>${tr('energy.set.defHint')}</small></div>${opt('last', tr('energy.set.defLast'))}${opt('five', tr('energy.set.defFive'))}${opt('custom', tr('energy.set.defOwn'))}
         <div class="def-own">
-          <label class="numrow">Samopoczucie (1–10) <input type="number" id="def-v" min="1" max="10" step="1" inputmode="numeric" value="${d.v}" ${d.mode === 'custom' ? '' : 'disabled'}></label>
-          <label class="numrow">⚡ Energia (1–10) <input type="number" id="def-e" min="1" max="10" step="1" inputmode="numeric" value="${d.e}" ${d.mode === 'custom' ? '' : 'disabled'}></label>
+          <label class="numrow">${tr('energy.set.defMood')} <input type="number" id="def-v" min="1" max="10" step="1" inputmode="numeric" value="${d.v}" ${d.mode === 'custom' ? '' : 'disabled'}></label>
+          <label class="numrow">${tr('energy.set.defEnergy')} <input type="number" id="def-e" min="1" max="10" step="1" inputmode="numeric" value="${d.e}" ${d.mode === 'custom' ? '' : 'disabled'}></label>
         </div>
       </div>
       <div class="row">
-        <label for="cbiModule">Wypalenie osobiste (CBI)<small>Cotygodniowe badanie (6 pytań)</small></label>
+        <label for="cbiModule">${tr('energy.set.cbi')}<small>${tr('energy.set.cbiHint')}</small></label>
         <span class="switch"><input type="checkbox" id="cbiModule" ${settings.cbiModule !== false ? 'checked' : ''}><span></span></span>
       </div>
       <div class="row">
-        <label for="autModule">Wypalenie autystyczne<small>Comiesięczna samoocena (6 pytań)</small></label>
+        <label for="autModule">${tr('energy.set.aut')}<small>${tr('energy.set.autHint')}</small></label>
         <span class="switch"><input type="checkbox" id="autModule" ${settings.autModule ? 'checked' : ''}><span></span></span>
       </div>
     </div>`;
@@ -1336,13 +1335,13 @@ function todayActivities() {
 function balanceChipHtml(key = todayKey()) {
   // Wygaszone tylko, gdy saldo 0 (lub brak) i tego dnia nie ma żadnego wpisu energii
   const dim = b => (!b && !elog[key]?.length ? ' dim' : '');
-  if (!acts.length) return `<button class="balance-chip" data-act="go-energy">⚡ Załóż konto energii</button>`;
+  if (!acts.length) return `<button class="balance-chip" data-act="go-energy">${tr('energy.chip.setup')}</button>`;
   if (key !== todayKey()) {
     // Dzień inny niż dziś: saldo przeliczone na koniec tego dnia, bez statusu (status dotyczy dziś)
     const b = ledger(key)[key]?.balance;
-    return `<button class="balance-chip past${dim(b)}" data-act="go-energy">Saldo energii tego dnia: <b>${b != null ? signed(b) : '–'}</b></button>`;
+    return `<button class="balance-chip past${dim(b)}" data-act="go-energy">${tr('energy.chip.past', { v: b != null ? signed(b) : '–' })}</button>`;
   }
   const st = status();
   const b = ledger(key)[key]?.balance ?? 0;
-  return `<button class="balance-chip${dim(b)}" data-act="go-energy"><i class="dot ${LEVELS[st.level].cls}" aria-hidden="true"></i>Saldo energii: <b>${signed(b)}</b> · ${LEVELS[st.level].text}</button>`;
+  return `<button class="balance-chip${dim(b)}" data-act="go-energy"><i class="dot ${LEVELS[st.level].cls}" aria-hidden="true"></i>${tr('energy.chip.today', { v: signed(b), status: LEVELS[st.level].text })}</button>`;
 }
