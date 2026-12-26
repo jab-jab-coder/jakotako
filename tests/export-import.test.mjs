@@ -40,7 +40,7 @@ describe('import', () => {
     await app.importJson(fixture('export-v1.json'));
     assert.deepEqual(app.stored('jt.entries.v1'), fixture('export-v1.json').entries);
     for (const f of DATA_FIELDS.filter(f => f !== 'entries')) assert.equal(app.raw(EXPORT_FIELDS[f]), null, f);
-    assert.equal(app.toasts.at(-1), 'Zaimportowano: 3 ocen');
+    assert.equal(app.toasts.at(-1), 'Zaimportowano: 3 oceny');
   });
 
   test('kopia Nastroju w formacie v2 na pustym telefonie: każda sekcja odtworzona 1:1, rekordy stopera pominięte', async () => {
@@ -48,7 +48,7 @@ describe('import', () => {
     const app = boot();
     await app.importJson(v2);
     for (const f of DATA_FIELDS) assert.deepEqual(app.stored(EXPORT_FIELDS[f]), v2[f], f);
-    assert.match(app.toasts.at(-1), /^Zaimportowano: 3 ocen, 3 operacji energii, 4 czynności, 2 badań, leki: 3 \(wpisy: 4\)$/);
+    assert.match(app.toasts.at(-1), /^Zaimportowano: 3 oceny, 3 operacje energii, 4 czynności, 2 badania, leki: 3 \(wpisy: 4\)$/);
     assert.ok(v2.records?.length, 'fixture zawiera rekordy stopera (pole z kopii Nastroju)');
     assert.equal(app.raw('jt.records.v1'), null, 'rekordy stopera nie są importowane');
   });

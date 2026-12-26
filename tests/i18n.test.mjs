@@ -81,6 +81,28 @@ describe('słowniki', () => {
   });
 });
 
+describe('kod bez tekstów', () => {
+  // Definicje czekające na swój krok (usuń wpis, gdy tekst trafi do słownika).
+  const LATER = {
+    'app.js': [/^const MOODS = [\s\S]*?^\];/m, /^const ENERGIES = [\s\S]*?^\];/m, /`DESCRIPTION:Jak się czujesz.*$/m, /'DESCRIPTION:Jak się czujesz\?'/],
+    'energy.js': [/^const CATS = [\s\S]*?^\};/m, /^const CHIPS = .*$/m, /^const CHIP_SHORT = .*$/m, /^const TEMPLATES = [\s\S]*?^\];/m, /^const FREQ = .*$/m, /^const SURVEYS = [\s\S]*?^\};/m, /^const LEVELS = [\s\S]*?^\];/m],
+  };
+  // Polskie wartości, które muszą zostać w kodzie: stałe id sekcji zapisane w settings.collapsed.
+  const KEEP = /data-sec="[^"]*"/g;
+  for (const f of ['app.js', 'energy.js', 'meds.js', 'tutorial.js']) {
+    test(`${f}: żadnych polskich tekstów poza słownikiem`, () => {
+      let s = src(f);
+      for (const re of LATER[f] || []) { assert.match(s, re, `LATER: ${re} już niepotrzebne — usuń`); s = s.replace(re, ''); }
+      s = s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '').replace(/\s\/\/ .*$/gm, '').replace(KEEP, '');
+      const bad = s.split('\n').filter(l => /[ąćęłńóśźżĄĆĘŁŃÓŚŹŻ„”]/.test(l)).map(l => l.trim().slice(0, 120));
+      assert.deepEqual(bad, []);
+      // tekst między znacznikami HTML wpisany wprost w szablon (także bez polskich liter)
+      const raw = [...s.matchAll(/<\/?(?:h\d|p|b|small|span|button|label|option|div|th|legend)\b[^<>`]*>([^<>`${}]*\p{L}{3,}[^<>`${}]*)(?=<|\$\{|`)/gu)].map(m => m[1].trim()).filter(t => !/[=;()]/.test(t));
+      assert.deepEqual(raw, []);
+    });
+  }
+});
+
 describe('formaty', () => {
   test('liczba mnoga: 0, 1, 2, 5, 12, 22 po polsku i angielsku', () => {
     const app = phone('en-GB');

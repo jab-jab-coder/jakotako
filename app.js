@@ -758,9 +758,9 @@ const pdHandleMin = (M, id) => (id === 'ds-l' ? M.s : id === 'ds-r' ? M.s + DAY_
   : id === 'win-afternoon' ? M.a : id === 'win-evening' ? M.e : M.t[id.slice(2)]);
 function pdHandleLabel(id, m) {
   const t = clockMin(m);
-  if (id === 'ds-l' || id === 'ds-r') return `Rano od ${t} (początek doby)`;
-  if (id.startsWith('win-')) return `${SLOTS.find(x => x.id === id.slice(4)).label} od ${t}`;
-  return `${SLOTS.find(x => x.id === id.slice(2)).label}: godzina wpisu ${t}`;
+  if (id === 'ds-l' || id === 'ds-r') return tr('slots.h.dayStart', { time: t });
+  if (id.startsWith('win-')) return tr('slots.h.from', { slot: SLOTS.find(x => x.id === id.slice(4)).label, time: t });
+  return tr('slots.h.entry', { slot: SLOTS.find(x => x.id === id.slice(2)).label, time: t });
 }
 // Podpisy bez nachodzenia: najpierw przeciągany, potem w podanej kolejności; zbyt bliskie pomijamy.
 function pdLabels(items, y, drag) {
@@ -822,7 +822,7 @@ function dayBarInner(M) {
   return s;
 }
 function dayBarSvg(M = barModel()) {
-  return `<svg class="pd-bar" viewBox="0 0 ${PD.W} 72" aria-label="Pasek doby od ${clockMin(M.axis)}: przeciągnij uchwyt, żeby zmienić godzinę">${dayBarInner(M)}</svg>`;
+  return `<svg class="pd-bar" viewBox="0 0 ${PD.W} 72" aria-label="${tr('slots.bar', { time: clockMin(M.axis) })}">${dayBarInner(M)}</svg>`;
 }
 
 function slotsCardHtml() {
@@ -831,32 +831,28 @@ function slotsCardHtml() {
   const warns = SLOTS.filter(s => {
     const m = logMin(minutesOf(settings.times[s.id])), [f, t] = win[s.id];
     return m < f || m >= t;
-  }).map(s => `<p class="warn">Godzina wpisu „${s.label.toLowerCase()}” (${settings.times[s.id]}) wypada poza okno tej pory.</p>`);
+  }).map(s => `<p class="warn">${tr('slots.warn', { slot: s.inText, time: settings.times[s.id] })}</p>`);
   return `
     <div class="card" id="slots-card" data-sec="Pory dnia">
-      <h3>Pory dnia</h3>
+      <h3>${tr('slots.title')}</h3>
       ${dayBarSvg()}
       ${SLOTS.map(s => {
         const [f, t] = win[s.id];
         return `
         <div class="pd-row">
-          <div class="pd-name">${s.icon} ${s.label}<small>okno <b>${clockMin(f)}–${fmtSlotMin(t)}</b></small></div>
+          <div class="pd-name">${s.icon} ${s.label}<small>${tr('slots.window', { from: clockMin(f), to: fmtSlotMin(t) })}</small></div>
           <div class="pd-ins">
-            <label class="pd-in"><small>od</small>${s.id === 'morning'
-              ? `<input type="time" data-day-start value="${clockMin(b.s)}" aria-label="Rano: początek okna i początek doby">`
-              : `<input type="time" data-win="${s.id}" value="${clockMin(startInput[s.id])}" aria-label="${s.label}: początek okna">`}</label>
-            <label class="pd-in"><small>godzina wpisu</small><input type="time" id="t-${s.id}" data-time="${s.id}" value="${settings.times[s.id]}" aria-label="${s.label}: godzina wpisu"></label>
+            <label class="pd-in"><small>${tr('slots.from')}</small>${s.id === 'morning'
+              ? `<input type="time" data-day-start value="${clockMin(b.s)}" aria-label="${tr('slots.aria.dayStart')}">`
+              : `<input type="time" data-win="${s.id}" value="${clockMin(startInput[s.id])}" aria-label="${tr('slots.aria.window', { slot: s.label })}">`}</label>
+            <label class="pd-in"><small>${tr('slots.entry')}</small><input type="time" id="t-${s.id}" data-time="${s.id}" value="${settings.times[s.id]}" aria-label="${tr('slots.aria.entry', { slot: s.label })}"></label>
           </div>
         </div>`;
       }).join('')}
       ${warns.join('')}
-      <p class="note">${b.auto
-        ? 'Okna: <b>automatyczne</b> — każda pora zaczyna się 2 h po godzinie wpisu poprzedniej. Zmień „od”, żeby ustawić własne.'
-        : 'Okna: <b>własne</b>.'}${slotsUndo.length ? ' <button class="pd-link" data-act="slots-undo">Cofnij zmianę</button>' : ''}</p>
-      <p class="note">Okno decyduje, która pora jest rozwinięta na ekranie Dziś. Ocenę możesz zapisać o każdej godzinie.</p>
-      <p class="note">„Rano od” to też początek doby: ${b.s
-        ? `do ${clockMin(b.s)} „Dziś” pokazuje jeszcze poprzedni dzień, a wpis trafia do wieczoru tego dnia.`
-        : 'doba zaczyna się o północy. Ustaw np. 04:00, jeśli zasypiasz po północy — wpis o 01:00 trafi wtedy do wieczoru poprzedniego dnia.'}</p>
+      <p class="note">${tr(b.auto ? 'slots.auto' : 'slots.own')}${slotsUndo.length ? ` <button class="pd-link" data-act="slots-undo">${tr('slots.undo')}</button>` : ''}</p>
+      <p class="note">${tr('slots.note')}</p>
+      <p class="note">${b.s ? tr('slots.day.late', { time: clockMin(b.s) }) : tr('slots.day.midnight', { a: '04:00', b: '01:00' })}</p>
     </div>`;
 }
 function refreshSlotsCard() {
@@ -875,7 +871,7 @@ function undoSlots() {
   if (prev.dayStart) settings.dayStart = prev.dayStart; else delete settings.dayStart;
   store(KEY_SETTINGS, settings); syncState();
   refreshSlotsCard();
-  toast('Cofnięto zmianę');
+  toast(tr('slots.toast.undo'));
   return true;
 }
 // Zapis godzin pór — wspólny dla pól godziny i paska doby (walidacja w jednym miejscu).
@@ -888,7 +884,7 @@ function saveSlots(msg, prev) {
   return true;
 }
 function slotsReject() {
-  toast('Każda pora musi trwać co najmniej godzinę');
+  toast(tr('slots.toast.short'));
   refreshSlotsCard();
   return false;
 }
@@ -896,7 +892,7 @@ function setEntryTime(id, hhmm) {
   if (!isHHMM(hhmm) || !settings.times[id]) return false;
   const prev = slotsState();
   settings.times[id] = hhmm;
-  return saveSlots('Zapisano godzinę wpisu', prev);
+  return saveSlots(tr('slots.toast.entry'), prev);
 }
 function setWindowBound(id, hhmm) {
   if (!isHHMM(hhmm) || !['afternoon', 'evening'].includes(id)) return false;
@@ -906,7 +902,7 @@ function setWindowBound(id, hhmm) {
   if (!validBounds(b.s, logMin(minutesOf(next.afternoon), b.s), logMin(minutesOf(next.evening), b.s))) return slotsReject();
   const prev = slotsState();
   settings.windows = next;
-  return saveSlots('Zapisano okno pory', prev);
+  return saveSlots(tr('slots.toast.window'), prev);
 }
 function setDayStart(hhmm) {
   if (!isHHMM(hhmm)) return false;
@@ -915,7 +911,7 @@ function setDayStart(hhmm) {
   if (!b.auto && !validBounds(s, logMin(minutesOf(settings.windows.afternoon), s), logMin(minutesOf(settings.windows.evening), s))) return slotsReject();
   const prev = slotsState();
   if (s) settings.dayStart = hhmm; else delete settings.dayStart;
-  return saveSlots('Zapisano początek doby', prev);
+  return saveSlots(tr('slots.toast.day'), prev);
 }
 // Zapis wartości uchwytu paska (minuta doby aplikacji).
 function pdCommit(id, m) {
@@ -1006,19 +1002,19 @@ function renderSettings() {
   const ec = energyCounts();
   const mc = medsCounts();
   $('#view-settings').innerHTML = `
-    <header class="head"><span></span><div><div class="eyebrow">Aplikacja</div><h1>Ustawienia</h1></div><span></span></header>
-    <p class="lead">Dopasuj aplikację do siebie</p>
+    <header class="head"><span></span><div><div class="eyebrow">${tr('settings.app')}</div><h1>${tr('common.settings')}</h1></div><span></span></header>
+    <p class="lead">${tr('settings.lead')}</p>
 
     <div class="set-top">
-      <button class="btn soft tut-btn" data-act="tut-toggle" aria-controls="tut-card">Samouczek</button>
+      <button class="btn soft tut-btn" data-act="tut-toggle" aria-controls="tut-card">${tr('settings.tut')}</button>
       <button class="btn soft tut-all" data-act="sec-all"></button>
-      <button class="btn soft calm-btn" data-act="calm-toggle" aria-pressed="${settings.lowSensory ? 'true' : 'false'}">Tryb niskiej stymulacji</button>
+      <button class="btn soft calm-btn" data-act="calm-toggle" aria-pressed="${settings.lowSensory ? 'true' : 'false'}">${tr('settings.calm')}</button>
     </div>
 
     <div class="card tut-card" id="tut-card" data-sec="Samouczek">
-      <h3>Samouczek</h3>
-      <button class="btn soft tut-uni" data-act="tut-start" aria-label="Uruchom samouczek"><img src="icons/unicorn.svg" alt="" width="51" height="51"></button>
-      <p class="note" style="text-align:center">Dotknij jednorożca, żeby przejść pierwsze kroki jeszcze raz.</p>
+      <h3>${tr('settings.tut')}</h3>
+      <button class="btn soft tut-uni" data-act="tut-start" aria-label="${tr('settings.tut.start')}"><img src="icons/unicorn.svg" alt="" width="51" height="51"></button>
+      <p class="note" style="text-align:center">${tr('settings.tut.note')}</p>
     </div>
 
     ${langCardHtml()}
@@ -1031,40 +1027,41 @@ function renderSettings() {
 
     ${installPrompt ? `
     <div class="card" data-sec="Instalacja">
-      <h3>Instalacja</h3>
-      <button class="btn primary block" data-act="install">Zainstaluj na telefonie</button>
+      <h3>${tr('settings.install')}</h3>
+      <button class="btn primary block" data-act="install">${tr('settings.install.btn')}</button>
     </div>` : ''}
 
     <div class="card" data-sec="Dane">
-      <h3>Dane</h3>
-      <p class="note" style="margin:0 0 12px">Wszystko jest zapisane tylko na tym urządzeniu: ${total} ocen nastroju, ${ec.logs} operacji energii, ${ec.acts} czynności, ${ec.surveys} wyników badań${mc.meds ? `, leki: ${mc.meds} (wpisy: ${mc.logs})` : ''}. Rób czasem kopię zapasową.</p>
+      <h3>${tr('settings.data')}</h3>
+      <p class="note" style="margin:0 0 12px">${tr('settings.data.sum', { list: [trn('count.ratings', total), trn('count.logs', ec.logs), trn('count.acts', ec.acts), trn('count.results', ec.surveys),
+        ...(mc.meds ? [tr('count.meds', { n: mc.meds, logs: mc.logs })] : [])].join(', ') })}</p>
       <div class="stack">
-        <button class="btn soft block" data-act="export">Eksportuj kopię (JSON)</button>
-        <button class="btn soft block" data-act="import">Importuj kopię</button>
-        <button class="btn danger block" data-act="wipe">Usuń wszystkie dane</button>
+        <button class="btn soft block" data-act="export">${tr('settings.data.export')}</button>
+        <button class="btn soft block" data-act="import">${tr('settings.data.import')}</button>
+        <button class="btn danger block" data-act="wipe">${tr('settings.data.wipe')}</button>
       </div>
       <input type="file" id="import-file" accept="application/json,.json" hidden>
-      <p class="note">Import dodaje dane z pliku do obecnych (nic nie usuwa). Przyjmuje też kopie z aplikacji Nastrój.</p>
+      <p class="note">${tr('settings.data.note')}</p>
     </div>
     <div class="card" data-sec="Przypomnienia">
-      <h3>Przypomnienia</h3>
+      <h3>${tr('settings.rem')}</h3>
       <div class="row">
-        <label for="notify">Powiadomienia<small>${notifSupported ? 'O ustalonych porach, gdy brakuje oceny' : 'Niedostępne w tej przeglądarce'}</small></label>
+        <label for="notify">${tr('settings.rem.notif')}<small>${tr(notifSupported ? 'settings.rem.hint' : 'settings.rem.none')}</small></label>
         <span class="switch"><input type="checkbox" id="notify" ${settings.notify ? 'checked' : ''} ${notifSupported ? '' : 'disabled'}><span></span></span>
       </div>
       <div class="stack" style="margin-top:8px">
-        <button class="btn soft block" data-act="ics">📅 Dodaj przypomnienia do kalendarza</button>
+        <button class="btn soft block" data-act="ics">📅 ${tr('settings.rem.ics')}</button>
       </div>
-      <p class="note">Android może wstrzymywać aplikacje webowe w tle, więc powiadomienia z aplikacji działają najlepiej, gdy jest zainstalowana i często używana. Najpewniejsze są przypomnienia w kalendarzu — plik .ics dodaje 3 codzienne alarmy z linkiem do aplikacji.</p>
+      <p class="note">${tr('settings.rem.note')}</p>
     </div>
 
     <div class="card about" data-sec="O aplikacji">
-      <h3>O aplikacji</h3>
-      <p>Witamy w aplikacji <b>»JakoTako«</b> napisanej przez Jacka, by wspierać swe samopoczucie i mierzyć energię.</p>
-      <p>Jeżeli masz jakieś uwagi, napisz na <a href="mailto:jacekbrzeski9+jakotako@gmail.com">jacekbrzeski9+jakotako@gmail.com</a>.</p>
-      <p>Dziękuję za korzystanie z tej aplikacji! 💗</p>
+      <h3>${tr('settings.about')}</h3>
+      <p>${tr('settings.about.1')}</p>
+      <p>${tr('settings.about.2', { mail: '<a href="mailto:jacekbrzeski9+jakotako@gmail.com">jacekbrzeski9+jakotako@gmail.com</a>' })}</p>
+      <p>${tr('settings.about.3')} 💗</p>
     </div>
-    <p class="footer">JakoTako · działa offline</p>
+    <p class="footer">${tr('settings.footer')}</p>
   `;
   settingsCollapsible();
 }
@@ -1130,7 +1127,7 @@ function secAllLabel() {
   const secs = [...document.querySelectorAll('#view-settings > .card.sec')].filter(c => c.dataset.sec !== SEC_TUT);
   const allShut = secs.length > 0 && secs.every(c => c.classList.contains('sec-closed'));
   b.dataset.mode = allShut ? 'open' : 'close';
-  b.textContent = allShut ? '⌄ Rozwiń wszystkie' : '⌃ Zwiń wszystkie';
+  b.textContent = allShut ? `⌄ ${tr('settings.openAll')}` : `⌃ ${tr('settings.closeAll')}`;
 }
 
 // Przycisk „Samouczek” na górze pokazuje/ukrywa kartę Samouczka (jej nagłówek jest ukryty).
@@ -1313,11 +1310,11 @@ function navAskOpen(d) {
   const el = $('#ask');
   el.innerHTML = `
     <div class="sheet-in ask-in">
-      <h2 id="ask-t">Ocena nie jest zapisana</h2>
-      <p class="note" id="ask-d">Jeśli teraz wyjdziesz, ustawione suwaki przepadną. Co robimy?</p>
+      <h2 id="ask-t">${tr('ask.title')}</h2>
+      <p class="note" id="ask-d">${tr('ask.text')}</p>
       <div class="stack">
-        <button class="btn primary block" data-act="ask-stay">Wróć do oceny</button>
-        <button class="btn soft block" data-act="ask-drop">Porzuć zmiany</button>
+        <button class="btn primary block" data-act="ask-stay">${tr('ask.stay')}</button>
+        <button class="btn soft block" data-act="ask-drop">${tr('ask.drop')}</button>
       </div>
     </div>`;
   el.hidden = false;
@@ -1446,7 +1443,7 @@ document.addEventListener('click', async ev => {
       store(KEY_SETTINGS, settings);
       applyCalm();
       el.setAttribute('aria-pressed', String(settings.lowSensory));
-      toast(settings.lowSensory ? 'Tryb niskiej stymulacji włączony' : 'Tryb niskiej stymulacji wyłączony');
+      toast(tr(settings.lowSensory ? 'settings.calm.on' : 'settings.calm.off'));
       break;
     }
     case 'sec-all': {
@@ -1529,8 +1526,8 @@ document.addEventListener('click', async ev => {
     case 'export': exportData(); break;
     case 'import': $('#import-file').click(); break;
     case 'wipe':
-      if (confirm('Na pewno usunąć wszystkie dane (oceny, energię i leki)? Tej operacji nie można cofnąć. Najpierw zrób eksport kopii.')) {
-        entries = {}; store(KEY_ENTRIES, entries); energyWipe(); syncState(); renderSettings(); toast('Dane usunięte');
+      if (confirm(tr('settings.data.confirm'))) {
+        entries = {}; store(KEY_ENTRIES, entries); energyWipe(); syncState(); renderSettings(); toast(tr('settings.data.wiped'));
       }
       break;
     default:
@@ -1588,7 +1585,7 @@ const COMPL = {
   wdMin: 0.4, wdMax: 3,   // zakres mnożnika wypłaty (10 → ×0,4, 80 → ×3)
   winkChance: 1 / 3,      // szansa, że jednorożiec w dymku mrugnie
 };
-const FALLBACK_COMPL = [['💗', 'Jesteś super']];
+const fallbackCompl = () => [['💗', tr('compl.fallback')]];
 const validCompl = list => (Array.isArray(list) ? list.filter(c => Array.isArray(c) && typeof c[1] === 'string' && c[1]) : []);
 
 function recentCompliments() {
@@ -1617,7 +1614,7 @@ function complimentSources(now) {
 
 function pickCompliment(now = Date.now(), rnd = Math.random) {
   const general = validCompl(typeof COMPLIMENTS !== 'undefined' ? COMPLIMENTS : null);
-  const sources = [{ key: 'ogolne', w: COMPL.general, list: general.length ? general : FALLBACK_COMPL }, ...complimentSources(now)];
+  const sources = [{ key: 'ogolne', w: COMPL.general, list: general.length ? general : fallbackCompl() }, ...complimentSources(now)];
   const recent = recentCompliments();
   const pool = sources
     .map(s => ({ ...s, list: s.list.filter(c => !recent.includes(c[1])) }))
@@ -1652,7 +1649,7 @@ function showCompliment() {
   const [emo, txt] = pickCompliment();
   const el = $('#compliment');
   el.innerHTML = `<div class="c-bubble"><span class="c-emo" aria-hidden="true">${esc(emo)}</span><p>${esc(txt)}</p>
-    <button class="x" data-act="compl-close" aria-label="Zamknij komplement">×</button><i class="c-bar" aria-hidden="true"></i></div>
+    <button class="x" data-act="compl-close" aria-label="${tr('compl.close')}">×</button><i class="c-bar" aria-hidden="true"></i></div>
     <i class="c-tail" aria-hidden="true"></i>${uniMarkup()}`;
   el.hidden = false;
   clearTimeout(complTimer);
@@ -1702,9 +1699,12 @@ async function importData(file) {
     store(KEY_ENTRIES, entries);
     const en = energyImport(data);   // pliki bez tych pól (najstarszy format kopii) — wtedy nic się nie dzieje
     syncState(); renderSettings();
-    toast(`Zaimportowano: ${n} ocen${en.logs || en.acts ? `, ${en.logs} operacji energii, ${en.acts} czynności` : ''}${en.surveys ? `, ${en.surveys} badań` : ''}${en.meds || en.medlogs ? `, leki: ${en.meds} (wpisy: ${en.medlogs})` : ''}`);
+    toast(tr('import.done', { list: [trn('count.ratingsShort', n),
+      ...(en.logs || en.acts ? [trn('count.logs', en.logs), trn('count.acts', en.acts)] : []),
+      ...(en.surveys ? [trn('count.surveys', en.surveys)] : []),
+      ...(en.meds || en.medlogs ? [tr('count.meds', { n: en.meds, logs: en.medlogs })] : [])].join(', ') }));
   } catch {
-    toast('Nieprawidłowy plik kopii');
+    toast(tr('import.bad'));
   }
 }
 
@@ -1737,9 +1737,9 @@ function downloadIcs() {
 /* ---------- powiadomienia ---------- */
 async function setNotifications(on) {
   if (on) {
-    if (!('Notification' in window)) { toast('Brak obsługi powiadomień'); return false; }
+    if (!('Notification' in window)) { toast(tr('notif.unsupported')); return false; }
     const p = await Notification.requestPermission();
-    if (p !== 'granted') { toast('Brak zgody na powiadomienia'); return false; }
+    if (p !== 'granted') { toast(tr('notif.denied')); return false; }
     try {
       const reg = await navigator.serviceWorker.ready;
       if ('periodicSync' in reg) {
@@ -1747,7 +1747,7 @@ async function setNotifications(on) {
         if (st.state === 'granted') await reg.periodicSync.register('jt-mood-reminder', { minInterval: 60 * 60 * 1000 });
       }
     } catch { /* best effort */ }
-    toast('Powiadomienia włączone');
+    toast(tr('notif.on'));
   } else {
     try { const reg = await navigator.serviceWorker.ready; await reg.periodicSync?.unregister('jt-mood-reminder'); } catch { /* ignore */ }
   }
@@ -1805,12 +1805,12 @@ async function checkReminders() {
     if (m >= due && m < due + 180 && !getEntry(k, s.id) && !notified[tag]) {
       notified[tag] = true;
       if (document.visibilityState === 'visible') {
-        toast(`${s.icon} Czas na ocenę: ${s.label.toLowerCase()}`);
+        toast(`${s.icon} ${tr('notif.body', { slot: s.inText })}`);
       } else {
         try {
           const reg = await navigator.serviceWorker.ready;
-          await reg.showNotification('Jak się czujesz? 💗', {
-            body: `Czas na ocenę: ${s.label.toLowerCase()}`,
+          await reg.showNotification(tr('notif.title'), {
+            body: tr('notif.body', { slot: s.inText }),
             icon: 'icons/icon-192.png', badge: 'icons/badge-96.png',
             tag: `jt-mood-${s.id}`, data: { slot: s.id },
           });

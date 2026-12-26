@@ -73,10 +73,10 @@ function tutRender() {
   el.innerHTML = `
     <div class="tut-in">
       <div class="tut-top">
-        <span class="tut-count">Krok ${n} z ${TUT_STEPS}</span>
-        <button class="btn ghost sm" data-act="tut-skip">Pomiń</button>
+        <span class="tut-count">${tr('tut.count', { n, all: TUT_STEPS })}</span>
+        <button class="btn ghost sm" data-act="tut-skip">${tr('tut.skip')}</button>
       </div>
-      <div class="tut-bar" role="progressbar" aria-valuemin="1" aria-valuemax="${TUT_STEPS}" aria-valuenow="${n}" aria-label="Postęp samouczka">${bar}</div>
+      <div class="tut-bar" role="progressbar" aria-valuemin="1" aria-valuemax="${TUT_STEPS}" aria-valuenow="${n}" aria-label="${tr('tut.progress')}">${bar}</div>
       ${body}
     </div>`;
   el.scrollTop = 0;
@@ -85,28 +85,27 @@ function tutRender() {
 
 function tutStep1() {
   return `
-    <h1 id="tut-title" tabindex="-1">Czym jest JakoTako?</h1>
-    <p class="tut-p">Aplikacja <i>JakoTako</i> pomaga zauważać, jak się czujesz i jak zarządzać Twoją energią — wystarczą krótkie oceny dzienne i szybka księgowość energetyczna - a poznasz lepiej siebie!</p>
-    <p class="tut-p">Brakuje Ci czegoś? Daj znak Jackowi, serio!</p>
-    <p class="tut-p">Dziękuję za zainteresowanie moją pracą, to jest miłe &lt;3</p>
+    <h1 id="tut-title" tabindex="-1">${tr('tut.1.title')}</h1>
+    <p class="tut-p">${tr('tut.1.what')}</p>
+    <p class="tut-p">${tr('tut.1.missing')}</p>
+    <p class="tut-p">${tr('tut.1.thanks')}</p>
     <div class="card tut-safe">
       <span class="tut-ico" aria-hidden="true">🔒</span>
-      <p><b>Twoje dane zostają na tym urządzeniu.</b><br>Nie ma konta ani serwera. Twoje dane są tylko tu. Możesz szybko skasować pamięć albo zrobić eksport do pliku i przenieść dane w zakładce Ustawienia.</p>
+      <p>${tr('tut.1.data')}</p>
     </div>
     <div class="tut-nav">
       <span></span>
-      <button class="btn primary" data-act="tut-next">Dalej</button>
+      <button class="btn primary" data-act="tut-next">${tr('tut.next')}</button>
     </div>`;
 }
 
 function tutStep2() {
   return `
-    <h1 id="tut-title" tabindex="-1">Co chcesz śledzić?</h1>
-    <p class="tut-p">Żeby skorzystać z Księgowości Energetycznej, Dzienniczka leków czy dodatkowych Ankiet — trzeba wejść w moduł i aktywować go.
-    Wszystko to można zrobić w „Ustawieniach”.</p>
+    <h1 id="tut-title" tabindex="-1">${tr('tut.2.title')}</h1>
+    <p class="tut-p">${tr('tut.2.text')}</p>
     <div class="tut-nav">
-      <button class="btn ghost" data-act="tut-back">Wstecz</button>
-      <button class="btn primary" data-act="tut-next">Dalej</button>
+      <button class="btn ghost" data-act="tut-back">${tr('tut.back')}</button>
+      <button class="btn primary" data-act="tut-next">${tr('tut.next')}</button>
     </div>`;
 }
 
@@ -116,15 +115,13 @@ function tutStep3() {
   const [emo, label] = mood(tut.v);
   const im = tut.tv ? '' : ' idle', ie = tut.te ? '' : ' idle';
   return `
-    <h1 id="tut-title" tabindex="-1">Twój pierwszy wpis</h1>
-    <p class="tut-p">Jak się czujesz teraz? Ustaw samopoczucie i energię, potem zapisz. Tak samo ocenisz się na ekranie Dziś — trzy razy dziennie.</p>
-    <p class="tut-p tut-small">Każdy suwak dotknij osobno. Szary znaczy „jeszcze nieustawiony” — zapiszą się tylko te, które ustawisz.
-    Jeśli wartości domyślne Ci pasują, naciśnij „Zapisz” — oba suwaki się aktywują; drugie naciśnięcie je zapisze.
-    Z Twoich wpisów powstaną wykresy w widokach <b>Tydzień</b> i <b>Miesiąc</b>.</p>
+    <h1 id="tut-title" tabindex="-1">${tr('tut.3.title')}</h1>
+    <p class="tut-p">${tr('tut.3.text')}</p>
+    <p class="tut-p tut-small">${tr('tut.3.how')}</p>
     <section class="card tut-entry">
       <div class="slot-head">
         <span class="slot-icon" aria-hidden="true">${s.icon}</span>
-        <div><h2>${s.label}</h2><small>${existing ? `Zapisano o ${hhmm(existing.t)}` : 'pora, która trwa teraz'}</small></div>
+        <div><h2>${s.label}</h2><small>${existing ? tr('today.savedAt', { time: hhmm(existing.t) }) : tr('tut.3.now')}</small></div>
       </div>
       ${moodHeadHtml()}
       <div class="mood" aria-live="polite">
@@ -133,19 +130,19 @@ function tutStep3() {
         <span class="lbl">${label}</span>
       </div>
       <input type="range" class="${im.trim()}" min="1" max="10" step="1" value="${tut.v}" data-tut-kind="mood" style="--p:${((tut.v - 1) / 9) * 100}%"
-             aria-label="Samopoczucie teraz, skala 1–10">
-      <div class="scale"><span>1 · myśli i próby sb</span><span>10 · euforycznie</span></div>
+             aria-label="${tr('tut.3.mood')}">
+      <div class="scale"><span>${tr('scale.mood.min')}</span><span>${tr('scale.mood.max')}</span></div>
       ${energyRowHtml(tut.e, !!ie)}
       <input type="range" class="en${ie}" min="1" max="10" step="1" value="${tut.e}" data-tut-kind="energy" style="--p:${((tut.e - 1) / 9) * 100}%"
-             aria-label="Energia teraz, skala 1–10">
-      <div class="scale"><span>1 · shutdown</span><span>10 · mogę góry przenosić</span></div>
+             aria-label="${tr('tut.3.energy')}">
+      <div class="scale"><span>${tr('scale.energy.min')}</span><span>${tr('scale.energy.max')}</span></div>
     </section>
     <div class="tut-nav">
-      <button class="btn ghost" data-act="tut-back">Wstecz</button>
-      <button class="btn primary" data-act="tut-save">${existing ? 'Zaktualizuj' : 'Zapisz'}</button>
+      <button class="btn ghost" data-act="tut-back">${tr('tut.back')}</button>
+      <button class="btn primary" data-act="tut-save">${tr(existing ? 'common.update' : 'common.save')}</button>
     </div>
-    <p class="tut-p tut-bye">Miłego używania aplikacji! 💗</p>
-    <button class="btn ghost block tut-later" data-act="tut-skip">Zrobię to później</button>`;
+    <p class="tut-p tut-bye">${tr('tut.3.bye')} 💗</p>
+    <button class="btn ghost block tut-later" data-act="tut-skip">${tr('tut.later')}</button>`;
 }
 
 function tutSlider(input) {
@@ -188,7 +185,7 @@ function tutClick(act) {
       ui.day = today0();
       tutClose();
       show('today');
-      toast(`${v != null ? mood(v)[0] : '⚡'} Zapisano: ${SLOTS.find(s => s.id === slot).label.toLowerCase()} — ${v != null ? `${v}/10` : `energia ${e}/10`}`);
+      toast(`${v != null ? mood(v)[0] : '⚡'} ${tr('today.toast.saved', { slot: SLOTS.find(s => s.id === slot).inText, what: v != null ? `${v}/10` : tr('today.toast.energy', { n: e }) })}`);
       return true;
     }
   }
