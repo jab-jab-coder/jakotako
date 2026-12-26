@@ -18,7 +18,7 @@ jak zwykła aplikacja. Bez backendu i bez zależności — czysty HTML/CSS/JS.
 | `sw.js` | service worker: cache offline, powiadomienia (periodic background sync) |
 | `manifest.webmanifest` | metadane instalacji (nazwa, kolory, ikony) |
 | `pobierz.html` | strona instalacji do wysyłania znajomym |
-| `icons/` | ikony 192/512, maskable, badge powiadomień, jednorożec |
+| `icons/` | ośmiornica Tako (`tako.svg`), ikona aplikacji (`icon.svg` i PNG 192/512), maskable, badge powiadomień, jednorożec |
 
 ## Funkcje
 
