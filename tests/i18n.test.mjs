@@ -86,8 +86,7 @@ describe('słowniki', () => {
 describe('kod bez tekstów', () => {
   // Definicje czekające na swój krok (usuń wpis, gdy tekst trafi do słownika).
   const LATER = {
-    'app.js': [/^const MOODS = [\s\S]*?^\];/m, /^const ENERGIES = [\s\S]*?^\];/m, /`DESCRIPTION:Jak się czujesz.*$/m, /'DESCRIPTION:Jak się czujesz\?'/],
-    'energy.js': [/^const CATS = [\s\S]*?^\};/m, /^const CHIPS = .*$/m, /^const CHIP_SHORT = .*$/m, /^const TEMPLATES = [\s\S]*?^\];/m, /^const FREQ = .*$/m, /^const SURVEYS = [\s\S]*?^\};/m, /^const LEVELS = [\s\S]*?^\];/m],
+    'app.js': [/`DESCRIPTION:Jak się czujesz.*$/m, /'DESCRIPTION:Jak się czujesz\?'/],
   };
   // Polskie wartości, które muszą zostać w kodzie: stałe id sekcji zapisane w settings.collapsed.
   const KEEP = /data-sec="[^"]*"/g;
@@ -212,6 +211,61 @@ describe('dane niezależne od regionu', () => {
       const shown = texts(html).filter(t => /\b([01]\d|2[0-3]):[0-5]\d\b(?! ?[AP]M)/.test(t));
       assert.deepEqual(shown, [], `${v}: godzina w formacie 24 h`);
     }
+  });
+});
+
+describe('nazwy zapisane w danych', () => {
+  const view = (app, fn, sel) => { app.dom({ [sel]: {} }); app.run(`${fn}()`); return app.run(`$('${sel}').innerHTML`); };
+  const en = app => app.run("Object.assign(I18N.en, { 'tpl.spacer': 'TPL-WALK', 'tpl.spotkanie': 'TPL-SOCIAL', 'tpl.drzemka': 'TPL-NAP' })");
+
+  test('stara polska kopia: nazwy z listy podstawowej w bieżącym języku, własne nazwy bez zmian, dane nietknięte', () => {
+    const app = phone('en-GB', richStorage()); en(app);
+    const before = app.ls.snapshot();
+    const html = view(app, 'renderEnergy', '#view-energy');
+    assert.match(html, /TPL-WALK/); assert.match(html, /TPL-SOCIAL/);
+    assert.doesNotMatch(html, /Spacer w lesie|Spotkanie towarzyskie/);
+    assert.match(html, /Układanie klocków/, 'własna czynność zostaje');
+    assert.match(html, /Usunięta czynność/, 'nazwa z dziennika po usuniętej czynności zostaje');
+    assert.deepEqual(app.ls.snapshot(), before);
+    app.run("setLocale('pl')");
+    assert.match(view(app, 'renderEnergy', '#view-energy'), /Spacer w lesie/);
+  });
+
+  test('konto założone po angielsku pokazuje polskie nazwy po przełączeniu na polski', async () => {
+    const app = phone('en-GB'); en(app);
+    app.domAll('[data-tpl]', [{ checked: true, dataset: { tpl: '14' } }]);
+    await app.click('e-setup');
+    await app.click('elog', { id: app.g('acts')[0].id });
+    assert.equal(app.stored('jt.activities.v1')[0].name, 'TPL-WALK');
+    app.run("setLocale('pl')");
+    assert.equal(app.run('actName(acts[0])'), 'Spacer w lesie / na zewnątrz');
+    assert.equal(app.run('opName(elog[todayKey()][0])'), 'Spacer w lesie / na zewnątrz');
+  });
+
+  test('zmieniona nazwa czynności z listy nie jest tłumaczona; zapis bez zmiany nazwy nie zmienia danych', async () => {
+    const app = phone('en-GB', richStorage()); en(app);
+    const save = async name => {
+      app.dom({ '#af-name': name, '#af-def': '25', '#af-kind': 'd', '#af-cat': 'fiz', '#af-pin': { checked: true } });
+      await app.click('act-save', { id: 'act-spacer' });
+      return app.stored('jt.activities.v1').find(a => a.id === 'act-spacer').name;
+    };
+    assert.equal(await save('TPL-WALK'), 'Spacer w lesie / na zewnątrz');
+    assert.equal(await save('Spacer z psem'), 'Spacer z psem');
+    assert.equal(app.run("actName(actById('act-spacer'))"), 'Spacer z psem');
+  });
+
+  test('czynność bez tpl o nazwie z listy w dowolnym języku dostaje tpl', () => {
+    const app = boot(); en(app);
+    app.run("acts = [{ id: 'x', kind: 'd', name: 'TPL-NAP' }, { id: 'y', kind: 'd', name: 'Drzemka' }, { id: 'z', kind: 'w', name: 'Drzemka' }]; linkTemplates()");
+    assert.deepEqual(plain(app.run('acts.map(a => a.tpl ?? null)')), ['drzemka', 'drzemka', null]);
+  });
+
+  test('przełączenie języka zmienia w pamięci tylko settings.lang', () => {
+    const app = boot({ storage: richStorage() });
+    app.run("LOCALES['en-GB'].ready = LOCALES['en-US'].ready = true");
+    const data = () => { const d = app.ls.snapshot(), s = JSON.parse(d[S]); delete s.lang; return { ...d, [S]: s }; };
+    const before = data();
+    for (const l of ['en-US', 'en-GB', 'pl']) { app.call('setLang', l); assert.equal(app.stored(S).lang, l); assert.deepEqual(data(), before); }
   });
 });
 

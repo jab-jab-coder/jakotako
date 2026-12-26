@@ -64,41 +64,20 @@ const round1 = v => (v == null ? '–' : fmtNumber(v));
 const avg = arr => (arr.length ? arr.reduce((a, b) => a + b, 0) / arr.length : null);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
-const MOODS = [
-  null,
-  ['🆘', 'Myśli i próby sb'],
-  ['😭', 'Prawie jedynka'],
-  ['😣', 'Chujowo, ale stabilnie'],
-  ['😕', 'Źle albo słabawo'],
-  ['😐', 'Jako-tako ok'],
-  ['🙂', 'Dobrze'],
-  ['😎', 'Spoko loko'],
-  ['😄', 'Bardzo dobrze'],
-  ['🤩', 'Super lub zajebiście'],
-  ['🚀', 'Zajebiście euforycznie'],
-];
+// Skala samopoczucia 1–10: emotki tutaj, opisy autora w słownikach (i18n/*.js, klucze mood.1–mood.10).
+const MOODS = [null, '🆘', '😭', '😣', '😕', '😐', '🙂', '😎', '😄', '🤩', '🚀'];
 function mood(v) {
-  return MOODS[Math.max(1, Math.min(10, Math.round(v)))];
+  const n = Math.max(1, Math.min(10, Math.round(v)));
+  return [MOODS[n], tr(`mood.${n}`)];
 }
 
-// Skala energii 1–10: [naładowanie baterii 0–1, hasło]. Bateria SVG od pustej (1) do pełnej (10);
+// Skala energii 1–10: naładowanie baterii 0–1; hasła autora w słownikach (energyLevel.1–energyLevel.10). Bateria SVG od pustej (1) do pełnej (10);
 // 3 = ⅓, 5 = ½, dalej co 10%. Kolory wypełnienia: --bat-1…--bat-10 w styles.css.
-const ENERGIES = [
-  null,
-  [0, 'Shutdown, meltdown, zero mocy'],
-  [1 / 6, 'Ledwo zipię'],
-  [1 / 3, 'Jadę na oparach, ale jakoś jadę'],
-  [5 / 12, 'Ślimacze tempo'],
-  [0.5, 'Na pół gwizdka'],
-  [0.6, 'Daję radę'],
-  [0.7, 'Bateria trzyma'],
-  [0.8, 'Mam moc'],
-  [0.9, 'Pełna para'],
-  [1, 'Mogę góry przenosić'],
-];
+const ENERGIES = [null, 0, 1 / 6, 1 / 3, 5 / 12, 0.5, 0.6, 0.7, 0.8, 0.9, 1];
 const energyN = v => Math.max(1, Math.min(10, Math.round(v)));
 function energyLevel(v) {
-  return ENERGIES[energyN(v)];
+  const n = energyN(v);
+  return [ENERGIES[n], tr(`energyLevel.${n}`)];
 }
 function batterySvg(n, fill) {
   const w = Math.round(25 * fill * 10) / 10;
@@ -111,10 +90,10 @@ function batterySvg(n, fill) {
 }
 function energyIcon(v) {
   const n = energyN(v);
-  return batterySvg(n, ENERGIES[n][0]);
+  return batterySvg(n, ENERGIES[n]);
 }
 // Nagłówek nad oceną samopoczucia (karta pory i samouczek); ikona = status 5 ze skali MOODS.
-const moodHeadHtml = () => `<div class="rate-head mood-head">${MOODS[5][0]} ${tr('common.mood')}</div>`;
+const moodHeadHtml = () => `<div class="rate-head mood-head">${MOODS[5]} ${tr('common.mood')}</div>`;
 // Wiersz energii jak wiersz nastroju: ikona, liczba, hasło (karta pory i samouczek).
 function energyRowHtml(en, idle) {
   const ie = idle ? ' idle' : '';
@@ -1592,6 +1571,19 @@ const COMPL = {
 const fallbackCompl = () => [['💗', tr('compl.fallback')]];
 const validCompl = list => (Array.isArray(list) ? list.filter(c => Array.isArray(c) && typeof c[1] === 'string' && c[1]) : []);
 
+// Listy w wybranym języku: compliments.js (polski), compliments.en.js (angielski).
+// Brak pliku albo listy → {} / null (wtedy zapasowy komplement).
+function complLists() {
+  const en = LOCALE.lang === 'en' && typeof COMPLIMENTS_EN === 'object' && COMPLIMENTS_EN;
+  if (en) return { general: en.general, byTpl: en.byActivity || {}, byCat: en.byCategory || {} };
+  const obj = x => (typeof x === 'object' && x ? x : {});
+  return {
+    general: typeof COMPLIMENTS !== 'undefined' ? COMPLIMENTS : null,
+    byTpl: obj(typeof COMPLIMENTS_BY_ACTIVITY !== 'undefined' ? COMPLIMENTS_BY_ACTIVITY : null),
+    byCat: obj(typeof COMPLIMENTS_BY_CATEGORY !== 'undefined' ? COMPLIMENTS_BY_CATEGORY : null),
+  };
+}
+
 function recentCompliments() {
   const r = load(KEY_COMPL2, {})?.recent;
   return Array.isArray(r) ? r.filter(x => typeof x === 'string') : [];
@@ -1600,8 +1592,7 @@ function recentCompliments() {
 // Źródła z dzisiejszych czynności: komplementy do szablonu, a gdy ich brak — do typu i kategorii.
 // Kilka wpisów tego samego źródła liczy się raz, z największą wagą.
 function complimentSources(now) {
-  const byTpl = typeof COMPLIMENTS_BY_ACTIVITY === 'object' && COMPLIMENTS_BY_ACTIVITY ? COMPLIMENTS_BY_ACTIVITY : {};
-  const byCat = typeof COMPLIMENTS_BY_CATEGORY === 'object' && COMPLIMENTS_BY_CATEGORY ? COMPLIMENTS_BY_CATEGORY : {};
+  const { byTpl, byCat } = complLists();
   const groups = new Map();
   for (const x of todayActivities()) {
     let key = null, list = [];
@@ -1617,7 +1608,7 @@ function complimentSources(now) {
 }
 
 function pickCompliment(now = Date.now(), rnd = Math.random) {
-  const general = validCompl(typeof COMPLIMENTS !== 'undefined' ? COMPLIMENTS : null);
+  const general = validCompl(complLists().general);
   const sources = [{ key: 'ogolne', w: COMPL.general, list: general.length ? general : fallbackCompl() }, ...complimentSources(now)];
   const recent = recentCompliments();
   const pool = sources
