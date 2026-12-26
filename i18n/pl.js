@@ -589,6 +589,7 @@ I18N.pl = {
   'compl.fallback': 'Jesteś super',
 
   /* ---------- samouczek ---------- */
+  'tut.lang': 'Język / Language',
   'tut.count': 'Krok {n} z {all}',
   'tut.progress': 'Postęp samouczka',
   'tut.skip': 'Pomiń',

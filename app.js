@@ -1514,7 +1514,7 @@ document.addEventListener('click', async ev => {
       }
       break;
     default:
-      if (!tutClick(act) && !medsClick(act, el)) energyClick(act, el);
+      if (!tutClick(act, el) && !medsClick(act, el)) energyClick(act, el);
   }
 });
 
@@ -1575,7 +1575,12 @@ const validCompl = list => (Array.isArray(list) ? list.filter(c => Array.isArray
 // Brak pliku albo listy → {} / null (wtedy zapasowy komplement).
 function complLists() {
   const en = LOCALE.lang === 'en' && typeof COMPLIMENTS_EN === 'object' && COMPLIMENTS_EN;
-  if (en) return { general: en.general, byTpl: en.byActivity || {}, byCat: en.byCategory || {} };
+  if (en) {
+    const us = (REGION === 'en-US' && en.us) || {};
+    const loc = list => (Array.isArray(list) ? list.map(c => (Array.isArray(c) ? [c[0], us[c[1]] ?? c[1]] : c)) : list);
+    const all = o => Object.fromEntries(Object.entries(o || {}).map(([k, l]) => [k, loc(l)]));
+    return { general: loc(en.general), byTpl: all(en.byActivity), byCat: all(en.byCategory) };
+  }
   const obj = x => (typeof x === 'object' && x ? x : {});
   return {
     general: typeof COMPLIMENTS !== 'undefined' ? COMPLIMENTS : null,

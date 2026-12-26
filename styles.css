@@ -794,6 +794,7 @@ body.tut-on .tabbar, body.tut-on .fab { visibility: hidden; }
 .tut-bar i { height: 6px; border-radius: 99px; background: var(--line); }
 .tut-bar i.on { background: var(--rose); }
 #tut h1 { outline: none; }
+.tut-lang { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 18px; }
 .tut-p { font-size: 16px; line-height: 1.5; margin: 10px 0 16px; }
 .tut-safe { display: flex; gap: 12px; align-items: flex-start; }
 .tut-safe p { margin: 0; line-height: 1.45; }
@@ -815,6 +816,8 @@ body.tut-on .tabbar, body.tut-on .fab { visibility: hidden; }
 .pd-in { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .pd-in small { font-size: 11px; color: var(--ink-soft); }
 .pd-in input[type=time] { width: 100%; min-width: 0; box-sizing: border-box; }
+:lang(en-US) .pd-in input { font-size: 14px; padding-left: 8px; padding-right: 6px; }   /* „10:30 AM” musi się zmieścić */
+:lang(en-US) .pd-name small { font-size: 12px; }
 .pd-link { background: none; border: 0; padding: 0; color: var(--rose-deep); font-weight: 700; text-decoration: underline; cursor: pointer; }
 
 .pd-bar { touch-action: pan-y; user-select: none; -webkit-user-select: none; }

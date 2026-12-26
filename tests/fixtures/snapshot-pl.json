@@ -153,7 +153,7 @@
   ]
  },
  "pusty/settings": {
-  "html": "3d3392f5987d2828",
+  "html": "31ba51d14b964ba3",
   "text": [
    "Aplikacja",
    "Ustawienia",
@@ -168,6 +168,7 @@
    "tydzień od poniedziałku, 24 h",
    "Polski",
    "English (UK)",
+   "English (US)",
    "Pory dnia",
    "Pasek doby od 00:00: przeciągnij uchwyt, żeby zmienić godzinę",
    "Rano od 00:00 (początek doby)",
@@ -1862,11 +1863,15 @@
   ]
  },
  "samouczek/1": {
-  "html": "99913ae4c2c9a78d",
+  "html": "7c50de34b50ef43f",
   "text": [
    "Krok 1 z 3",
    "Pomiń",
    "Postęp samouczka",
+   "Język / Language",
+   "Polski",
+   "English (UK)",
+   "English (US)",
    "Czym jest JakoTako?",
    "Aplikacja",
    "JakoTako",
@@ -2311,7 +2316,7 @@
   ]
  },
  "pelny/settings": {
-  "html": "8fa1cc7d64c60334",
+  "html": "e2681155343fc7aa",
   "text": [
    "Aplikacja",
    "Ustawienia",
@@ -2326,6 +2331,7 @@
    "tydzień od poniedziałku, 24 h",
    "Polski",
    "English (UK)",
+   "English (US)",
    "Pory dnia",
    "Pasek doby od 00:00: przeciągnij uchwyt, żeby zmienić godzinę",
    "Rano od 00:00 (początek doby)",
@@ -5414,7 +5420,7 @@
   ]
  },
  "ustawienia/wlasne-okna": {
-  "html": "4ee91107a00302eb",
+  "html": "1fccdb918f49298d",
   "text": [
    "Aplikacja",
    "Ustawienia",
@@ -5429,6 +5435,7 @@
    "tydzień od poniedziałku, 24 h",
    "Polski",
    "English (UK)",
+   "English (US)",
    "Pory dnia",
    "Pasek doby od 04:00: przeciągnij uchwyt, żeby zmienić godzinę",
    "Rano od 04:00 (początek doby)",
@@ -5520,7 +5527,7 @@
   ]
  },
  "ustawienia/instalacja": {
-  "html": "5b7da1dadb5cd790",
+  "html": "aa5638c17ea764a8",
   "text": [
    "Aplikacja",
    "Ustawienia",
@@ -5535,6 +5542,7 @@
    "tydzień od poniedziałku, 24 h",
    "Polski",
    "English (UK)",
+   "English (US)",
    "Pory dnia",
    "Pasek doby od 04:00: przeciągnij uchwyt, żeby zmienić godzinę",
    "Rano od 04:00 (początek doby)",

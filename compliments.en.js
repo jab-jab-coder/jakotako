@@ -205,4 +205,14 @@ const COMPLIMENTS_EN = {
       ['🤗', 'Moments like this matter. I’m glad you make room for them. Thank you!'],
     ],
   },
+
+  /* ---------- wersja amerykańska: tekst brytyjski → amerykański (tylko różnice) ---------- */
+  us: {
+    'Socialising: done. Now you’re owed some time to yourself.': 'Socializing: done. Now you’re owed some time to yourself.',
+    'Helloooo! Being with you is bloody brilliant': 'Helloooo! Being with you is freaking awesome',
+    'Going out and seeing people is proper work. Nice one.': 'Going out and seeing people is real work. Nice job.',
+    'Be yourself, even if your masking is bloody impressive!': 'Be yourself, even if your masking is damn impressive!',
+    'Getting moving means beating the sofa. Respect.': 'Getting moving means beating the couch. Respect.',
+    'Your body put in a shift today. I appreciate it!': 'Your body worked hard today. I appreciate it!',
+  },
 };

@@ -345,3 +345,46 @@ describe('angielski na każdym ekranie', () => {
     }
   });
 });
+
+describe('English (US)', () => {
+  test('na żadnym ekranie nie ma brytyjskiej pisowni ani słownictwa', async () => {
+    const UK = /\b\w*(?:colour|favourit|grey|rubbish|bloody|cuppa|council|sofa|amber|centre|programme|organis|realis|recognis|socialis)\w*|public transport|supermarket shop|\buntick|\btick /i;
+    const bad = [];
+    for (const [name, html] of Object.entries(await scenes('en-US'))) for (const t of texts(html)) if (UK.test(t)) bad.push(`${name}: ${t}`);
+    assert.deepEqual([...new Set(bad)], []);
+  });
+
+  test('nakładki amerykańskie zmieniają istniejące teksty', () => {
+    const d = dict();
+    for (const [k, v] of Object.entries(d['en-US'])) { assert.ok(k in d.en, k); assert.notDeepEqual(v, d.en[k], k); }
+    const app = boot(), c = plain(app.g('COMPLIMENTS_EN'));
+    const all = [c.general, ...Object.values(c.byActivity), ...Object.values(c.byCategory)].flat().map(x => x[1]);
+    for (const k of Object.keys(c.us)) assert.ok(all.includes(k), k);
+  });
+});
+
+describe('wybór języka na początku samouczka', () => {
+  test('nowa osoba: pierwszy ekran ma wszystkie gotowe języki, wybór działa od razu i zostaje po ponownym uruchomieniu', async () => {
+    const app = boot();
+    app.dom({ '#tut': {} });
+    app.run('tutRender()');
+    const html = () => app.run("$('#tut').innerHTML");
+    for (const l of plain(app.run('localesReady()'))) assert.match(html(), new RegExp(`data-act="tut-lang" data-lang="${l}"`));
+    assert.match(html(), /Czym jest JakoTako/);
+    await app.click('tut-lang', { lang: 'en-US' });
+    assert.match(html(), /What is JakoTako/);
+    assert.equal(app.run('tut.step'), 0);
+    assert.equal(app.stored(S).lang, 'en-US');
+    assert.equal(boot({ storage: app.ls.snapshot() }).g('REGION'), 'en-US');
+    await app.click('tut-lang', { lang: 'pl' });
+    assert.match(html(), /Czym jest JakoTako/);
+  });
+
+  test('nieznany język z przycisku nic nie zmienia', async () => {
+    const app = boot(); app.dom({ '#tut': {} }); app.run('tutRender()');
+    const before = app.ls.snapshot();
+    await app.click('tut-lang', { lang: 'xx' });
+    assert.deepEqual(app.ls.snapshot(), before);
+    assert.equal(app.g('REGION'), 'pl');
+  });
+});
