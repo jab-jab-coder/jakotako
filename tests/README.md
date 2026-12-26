@@ -48,11 +48,12 @@ Opcjonalnie: Settings → Branches → reguła dla `main` → *Require status ch
 | `contract.test.mjs` | strażnik zasad danych (opis niżej) |
 | `i18n.test.mjs` | słowniki (komplet, parametry, liczba mnoga, nieużywane klucze), daty/godziny/liczby w regionach, przełączanie regionu, te same zapisane dane w każdym regionie (godziny, północ, zmiana czasu), kod bez polskich tekstów poza słownikiem, stałe id sekcji Ustawień, kolejność skryptów i `SHELL` |
 | `sw.test.mjs` | service worker: powiadomienia w wybranym języku, stary stan bez `texts`, brak powtórek, pliki offline, kasowanie tylko własnych cache |
+| `pobierz.test.mjs` | strona instalacji: komplet angielskich tekstów, przełącznik, link `?lang=en` |
 | `i18n-snapshot.test.mjs` | strażnik polskiej wersji: teksty i HTML wszystkich scen identyczne z zapisem w `fixtures/snapshot-pl.json` |
 
 Liczbę testów i pokrytych operacji pokazuje każdy przebieg `node tests/pokrycie.mjs` (i podsumowanie w GitHub Actions).
 
-Testy nie obejmują wyglądu ani układu ekranów, wykresów SVG, service workera ani działania na prawdziwym telefonie. Do tego służy kopia testowa w artefakcie.
+Testy nie obejmują wyglądu ani układu ekranów, wykresów SVG, trybu offline service workera ani działania na prawdziwym telefonie. Do tego służy kopia testowa w artefakcie.
 
 ## Strażnik polskiej wersji (`i18n-snapshot.test.mjs`)
 
