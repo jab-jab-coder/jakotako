@@ -1,10 +1,14 @@
 /* Service worker: tryb offline + przypomnienia (periodic background sync) */
-const VERSION = 'jt-v3';
+const VERSION = 'jt-v4';
 const STATE_CACHE = 'jt-state';
 const SHELL = [
   './',
   './index.html',
   './styles.css',
+  './i18n/pl.js',
+  './i18n/en.js',
+  './i18n/en-US.js',
+  './i18n/i18n.js',
   './compliments.js',
   './energy.js',
   './meds.js',
