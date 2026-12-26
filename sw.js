@@ -10,6 +10,7 @@ const SHELL = [
   './i18n/en-US.js',
   './i18n/i18n.js',
   './compliments.js',
+  './compliments.en.js',
   './energy.js',
   './meds.js',
   './tutorial.js',

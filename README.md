@@ -11,7 +11,7 @@ jak zwykła aplikacja. Bez backendu i bez zależności — czysty HTML/CSS/JS.
 | `index.html` | szkielet, nawigacja dolna, kolejność skryptów |
 | `styles.css` | motyw, suwak, karty, wykresy |
 | `app.js` | rdzeń: oceny, wykresy SVG, statystyki, ustawienia, przypomnienia, eksport/import |
-| `compliments.js` | słownik komplementów (emotka + tekst) — tu dopisujesz nowe |
+| `compliments.js`, `compliments.en.js` | słowniki komplementów po polsku i angielsku (emotka + tekst) — tu dopisujesz nowe |
 | `energy.js` | moduł „Energia”: konto energii, saldo, plan, rankingi, badania, wyciąg |
 | `meds.js` | moduł „Leki”: lista leków, pakiety, odhaczanie, dzienniczek punktualności |
 | `tutorial.js` | samouczek „Pierwsze kroki” |
@@ -25,7 +25,7 @@ jak zwykła aplikacja. Bez backendu i bez zależności — czysty HTML/CSS/JS.
 - **Dziś** — trzy karty z suwakiem 1–10, emotka i opis nastroju, zapis/aktualizacja/usunięcie; nawigacja po poprzednich dniach (uzupełnianie zaległych wpisów), wspólna z Energią; guzik » wraca do dziś (widoczny od przedwczoraj wstecz). Obok kart pionowa oś doby: kropka rozwija i zwija kartę pory, 💊 oznacza godzinę leków, a dotknięcie przerywanej kreski „teraz” pokazuje obok niej dzień tygodnia, datę i godzinę.
 - **Tydzień** — punkty dla każdej pory + linia średniej dnia, średnia tygodnia vs poprzedni, liczba wpisów, najlepszy dzień, średnie wg pory; dotknięcie dnia pokazuje szczegóły.
 - **Miesiąc** — słupki średniej dziennej + trend (średnia krocząca 7 dni), te same statystyki.
-- **Ustawienia** — język (dziś tylko Polski; lista w `LANGS` w `app.js`), godziny trzech pór, powiadomienia, plik `.ics` z codziennymi alarmami do kalendarza, eksport/import kopii JSON, usuwanie danych, samouczek.
+- **Ustawienia** — język i region (lista w `LOCALES` w `i18n/i18n.js`), godziny trzech pór, powiadomienia, plik `.ics` z codziennymi alarmami do kalendarza, eksport/import kopii JSON, usuwanie danych, samouczek.
 - **Energia** — konto energii wg metody *Energy Accounting* (M. Toudal, T. Attwood): własna lista wypłat i wpłat (1–100), zapis jednym dotknięciem, saldo dnia z przeniesieniem (domyślnie 50%), status zielony/żółty/czerwony, budżet na jutro z prognozą, rankingi z 30 dni i „słabnące wpłaty”, własne strategie, tryb regeneracji, cotygodniowa skala CBI (wypalenie osobiste), opcjonalna comiesięczna samoocena wypalenia autystycznego, wyciąg miesięczny (druk/PDF, CSV).
 - **Energia — poprzednie dni** — strzałki ‹ › w nagłówku przełączają dzień; › nie wychodzi poza dziś. Dziś i Energia mają **wspólny oglądany dzień**. Od przedwczoraj wstecz obok › pojawia się guzik » „Wróć do dziś”. Dzień z przeszłości pokazuje saldo tego dnia (bez statusu), „Dodaj jednym dotknięciem” (bez „＋ Moja wypłata / wpłata”), „Operacje tego dnia” z edycją wartości, godziny i usuwaniem oraz wykres „Saldo z 4 tygodni” kończący się tym dniem. Dotknięcie czynności zapisuje ją pod oglądanym dniem z bieżącą godziną; godzinę zmienia się przeciągnięciem znacznika na osi.
 - **Skróty wpłat i wypłat** (karta „Dodaj jednym dotknięciem”) — dwie kolumny: wypłaty i wpłaty, w każdej 6 najczęstszych kafelków. Częstość = liczba zapisów czynności w ostatnich 30 dniach, bez dzisiejszego dnia (układ nie zmienia się w ciągu dnia). Kolejność: przypięte (📌) i nowe (pierwsze 14 dni), potem od najczęstszej. „Pokaż wszystkie (N · M)” rozwija obie kolumny naraz (stan zapamiętany). Pod każdą kolumną „＋ Moja wypłata / wpłata” z opcją „Zapisz i dodaj teraz”. W Ustawieniach: tryb „Stała kolejność”.
