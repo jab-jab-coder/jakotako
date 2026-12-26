@@ -102,6 +102,8 @@ gałąź → commit (testy przed każdym commitem) → push (GitHub Actions „T
   `EXPORT_FIELDS` w `tests/harness.mjs`, przykładowe dane w `tests/fixtures/export-v2.json`.
 - Nowy **klucz techniczny**: `TECHNICAL` w `tests/contract.test.mjs` z uzasadnieniem, dlaczego nie trafia do kopii.
 - Nowe **pole w zapisywanym obiekcie**: `FIELDS` w `tests/contract.test.mjs` + opis formatu w `README.md`.
+- Zmiana tekstu lub HTML widoku: `tests/i18n-snapshot.test.mjs` porównuje sceny (`tests/scenes.mjs`) z zapisem. Nowy ekran lub komunikat
+  dopisz do scen; zamierzoną zmianę zapisz przez `AKTUALIZUJ=1` (`tests/README.md`) i opisz w PR.
 - Testy nie obejmują wyglądu, wykresów SVG, service workera ani telefonu — do tego jest kopia testowa.
 
 ## Dane — zasady nienaruszalne

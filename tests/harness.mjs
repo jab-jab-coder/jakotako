@@ -118,6 +118,7 @@ export function boot(opts = {}) {
   const ls = opts.ls || new FakeStorage(opts.storage || {}, { quota: opts.quota, broken: opts.broken });
   let now = toMs(opts.now);
   const toasts = [];
+  const confirms = [];           // treści pytań confirm()
   const downloads = [];
   const listeners = {};
   const winListeners = {};
@@ -178,7 +179,7 @@ export function boot(opts = {}) {
     structuredClone,
     matchMedia: () => ({ matches: false, addEventListener() {}, removeEventListener() {} }),
     getComputedStyle: () => makeEl({}),
-    confirm: () => confirmAnswer,
+    confirm: msg => { confirms.push(String(msg)); return confirmAnswer; },
     alert() {},
     print() {},
     URL: FakeURL, URLSearchParams, Blob: FakeBlob, Response: FakeResponse,
@@ -218,7 +219,7 @@ export function boot(opts = {}) {
   const run = code => vm.runInContext(code, ctx);
 
   const app = {
-    ctx, ls, toasts, downloads, timers, cacheStore,
+    ctx, ls, toasts, confirms, downloads, timers, cacheStore,
     run,
     /** wartość zmiennej globalnej aplikacji (np. 'entries', 'acts', 'settings') */
     g: name => run(name),
