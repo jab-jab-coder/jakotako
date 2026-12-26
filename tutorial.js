@@ -2,7 +2,7 @@
 
 /* =========================================================
    Samouczek „Pierwsze kroki” — 3 krótkie ekrany, zawsze do pominięcia:
-     1. Czym jest JakoTako (+ dane zostają na urządzeniu)
+     1. Wybór języka; czym jest JakoTako (+ dane zostają na urządzeniu)
      2. Co chcesz śledzić? — gdzie włączyć moduły (Ustawienia)
      3. Pierwszy wpis — prawdziwa ocena bieżącej pory
    Uruchamia się przy pierwszym uruchomieniu aplikacji (gdy nie ma jeszcze żadnych danych)
@@ -83,8 +83,14 @@ function tutRender() {
   $('#tut-title', el)?.focus({ preventScroll: true });
 }
 
+// Wybór języka na samym początku: bez zgadywania z telefonu, nazwy języków zawsze w ich własnym języku.
+const tutLangHtml = () => `
+    <div class="tut-lang" role="group" aria-label="${tr('tut.lang')}">
+      ${localesReady().map(id => `<button class="chip ${id === REGION ? 'on' : ''}" lang="${LOCALES[id].intl}" aria-pressed="${id === REGION}" data-act="tut-lang" data-lang="${id}">${esc(LOCALES[id].label)}</button>`).join('')}
+    </div>`;
+
 function tutStep1() {
-  return `
+  return `${tutLangHtml()}
     <h1 id="tut-title" tabindex="-1">${tr('tut.1.title')}</h1>
     <p class="tut-p">${tr('tut.1.what')}</p>
     <p class="tut-p">${tr('tut.1.missing')}</p>
@@ -165,10 +171,11 @@ function tutSlider(input) {
 }
 
 // Zdarzenia samouczka (wywoływane z app.js przed modułami). Zwraca true, jeśli obsłużone.
-function tutClick(act) {
+function tutClick(act, el) {
   switch (act) {
     case 'tut-start': tutOpen('settings'); return true;
     case 'tut-skip': tutClose(); return true;
+    case 'tut-lang': if (setLang(el.dataset.lang)) tutRender(); return true;
     case 'tut-next': tut.step = Math.min(TUT_STEPS - 1, tut.step + 1); tutRender(); return true;
     case 'tut-back': tut.step = Math.max(0, tut.step - 1); tutRender(); return true;
     case 'tut-save': {

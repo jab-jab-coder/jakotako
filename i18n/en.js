@@ -204,6 +204,7 @@ I18N.en = {
   'compl.fallback': 'You’re awesome',
 
   /* ---------- samouczek ---------- */
+  'tut.lang': 'Language',
   'tut.count': 'Step {n} of {all}',
   'tut.progress': 'Tutorial progress',
   'tut.skip': 'Skip',
