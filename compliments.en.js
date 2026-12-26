@@ -91,7 +91,7 @@ const COMPLIMENTS_EN = {
       ['✅', 'Chores done, the rest can wait. I’m glad you’re looking after yourself.'],
     ],
     'slaby-sen': [
-      ['🌙', 'A bad night isn’t your fault. Go easy on yourself today. Hugs from the unicorn!'],
+      ['🌙', 'A bad night isn’t your fault. Go easy on yourself today. Hugs from Tako!'],
       ['🌱', 'You’re here despite the lack of sleep. That counts, and I appreciate it!'],
       ['🐢', 'Less is enough today. Really. You’re awesome!'],
     ],

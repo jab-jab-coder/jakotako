@@ -84,7 +84,7 @@ gałąź → commit (testy przed każdym commitem) → push (GitHub Actions „T
 | `sw.js` | offline (stale-while-revalidate) + przypomnienia (periodic background sync) |
 | `manifest.webmanifest`, `manifest.en.webmanifest` | instalacja, ikony; wersja angielska różni się tylko nazwą, opisem i `lang` |
 | `pobierz.html` | strona instalacji dla znajomych |
-| `icons/` | logo — ośmiornica Tako (`tako.svg`), ikona aplikacji (`icon.svg`, z niej PNG), badge powiadomień, jednorożec (`unicorn.svg`) |
+| `icons/` | ośmiornica Tako (`tako.svg`) — logo i postać mówiąca komplementy, ikona aplikacji (`icon.svg`, z niej PNG), badge powiadomień, jednorożec (`unicorn.svg`) — przycisk samouczka w Ustawieniach |
 | `docs/i18n.md` | plan wersji językowych |
 | `tests/`, `.github/workflows/testy.yml` | testy i CI |
 

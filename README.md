@@ -28,7 +28,7 @@ a meds diary and weekly and monthly charts. No account, no server: your data sta
 | `sw.js` | service worker: cache offline, powiadomienia (periodic background sync) |
 | `manifest.webmanifest` | metadane instalacji (nazwa, kolory, ikony) |
 | `pobierz.html` | strona instalacji do wysyłania znajomym |
-| `icons/` | ośmiornica Tako (`tako.svg`), ikona aplikacji (`icon.svg` i PNG 192/512), maskable, badge powiadomień, jednorożec |
+| `icons/` | ośmiornica Tako (`tako.svg`), ikona aplikacji (`icon.svg` i PNG 192/512), maskable, badge powiadomień, jednorożec (przycisk samouczka) |
 
 ## Funkcje
 
@@ -41,7 +41,7 @@ a meds diary and weekly and monthly charts. No account, no server: your data sta
 - **Skróty wpłat i wypłat** (karta „Dodaj jednym dotknięciem”) — dwie kolumny: wypłaty i wpłaty, w każdej 6 najczęstszych kafelków. Częstość = liczba zapisów czynności w ostatnich 30 dniach, bez dzisiejszego dnia (układ nie zmienia się w ciągu dnia). Kolejność: przypięte (📌) i nowe (pierwsze 14 dni), potem od najczęstszej. „Pokaż wszystkie (N · M)” rozwija obie kolumny naraz (stan zapamiętany). Pod każdą kolumną „＋ Moja wypłata / wpłata” z opcją „Zapisz i dodaj teraz”. W Ustawieniach: tryb „Stała kolejność”.
 - Suwak **energii 1–10** przy każdej ocenie nastroju; tryb **niskiej stymulacji** w ustawieniach.
 - **Leki** — karta „Leki” na ekranie Dziś i widok zarządzania (Ustawienia → Moje leki i pakiety). Lek ma jednostkę, 3 sugerowane dawki lub dawkę wpisaną ręcznie, godziny i dni tygodnia albo tryb *ad hoc*, własne progi punktualności i kolor na wykresie. Odhaczenie jednym dotknięciem zapisuje bieżącą godzinę (z „Cofnij”); godzinę i dawkę można poprawić lub oznaczyć dawkę jako pominiętą świadomie. Pakiety odhacza się razem, a edytuje pojedynczo. Zmiany planu są wersjonowane (historia się nie zmienia); lek można zakończyć i wznowić. Tydzień/Miesiąc: wykres odchylenia od planowej godziny, % wziętych, % na czas, mediana różnicy. W wyciągu i podsumowaniu leki są tylko po zaznaczeniu opcji.
-- **Komplementy** — jednorożec w rogu ekranu pokazuje losowy komplement (bez powtórzeń z 5 ostatnich), częściej dopasowany do dzisiejszych czynności.
+- **Komplementy** — ośmiornica Tako w rogu ekranu pokazuje losowy komplement (bez powtórzeń z 5 ostatnich), częściej dopasowany do dzisiejszych czynności.
 
 ## Dane
 

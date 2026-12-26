@@ -301,7 +301,7 @@ describe('komplementy (jt.compliment.v2)', () => {
     assert.equal(app.stored(K.compl).recent.length, 1);
   });
 
-  test('dotknięcie jednorożca pokazuje komplement i zapisuje go jako ostatni', async () => {
+  test('dotknięcie ośmiornicy Tako pokazuje komplement i zapisuje go jako ostatni', async () => {
     const app = boot();
     await app.click('compliment');
     assert.equal(app.stored(K.compl).recent.length, 1);

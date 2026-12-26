@@ -102,7 +102,7 @@ const COMPLIMENTS_BY_ACTIVITY = {
     ['✅', 'Obowiązki zrobione, reszta może poczekać. Dobrze, że o siebie dbasz.'],
   ],
   'slaby-sen': [ // Słaby sen
-    ['🌙', 'Zła noc to nie Twoja wina. Dziś łagodnie ze sobą. Przytulaski od jednorożca!'],
+    ['🌙', 'Zła noc to nie Twoja wina. Dziś łagodnie ze sobą. Przytulaski od Tako!'],
     ['🌱', 'Mimo niewyspania jesteś tutaj. To się liczy, a ja to doceniam!'],
     ['🐢', 'Dziś wystarczy mniej. Naprawdę. Jesteś super!'],
   ],
