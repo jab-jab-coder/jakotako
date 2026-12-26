@@ -73,6 +73,8 @@ gałąź → commit (testy przed każdym commitem) → push (GitHub Actions „T
 | `index.html` | szkielet, nawigacja dolna, kolejność skryptów |
 | `styles.css` | motyw, karty, wykresy |
 | `app.js` | rdzeń: oceny, Tydzień/Miesiąc, ustawienia, przypomnienia, eksport/import, start aplikacji |
+| `i18n/pl.js`, `i18n/en.js`, `i18n/en-US.js` | teksty aplikacji: polski (źródło), angielski UK, różnice US |
+| `i18n/i18n.js` | regiony (`LOCALES`), `tr()`, `trn()` (liczba mnoga), daty, godziny i liczby do wyświetlania |
 | `energy.js` | moduł Energia (energy accounting, plan, badania, strategie) |
 | `meds.js` | moduł Leki (format danych opisany na początku pliku) |
 | `tutorial.js` | samouczek „Pierwsze kroki” |
@@ -85,10 +87,12 @@ gałąź → commit (testy przed każdym commitem) → push (GitHub Actions „T
 | `tests/`, `.github/workflows/testy.yml` | testy i CI |
 
 - **Kolejność skryptów** (wszystkie `defer`, wspólny zakres globalny):
-  `compliments.js → energy.js → meds.js → tutorial.js → app.js`.
+  `i18n/pl.js → i18n/en.js → i18n/en-US.js → i18n/i18n.js → compliments.js → energy.js → meds.js → tutorial.js → app.js`.
   `app.js` na końcu wywołuje m.in. `energyInit()`, `medsInit()`, `navInit()`, `tutMaybeStart()`.
 - **Nowy plik JS aplikacji** dopisz w 4 miejscach: `index.html` (kolejność), `SHELL` w `sw.js`,
   `APP_FILES` w `tests/harness.mjs`, `APP` w `tests/pokrycie.mjs`. Nowy plik statyczny (CSS, ikona) — do `SHELL`.
+- **Teksty:** nowy tekst dla użytkownika to klucz w `i18n/pl.js` i `i18n/en.js` (różnica amerykańska w `en-US.js`), w kodzie `tr('obszar.klucz')`
+  albo `trn()` przy liczbie. Pilnuje `tests/i18n.test.mjs`. Karta Ustawień ma stałe `data-sec` (niezależne od języka).
 - **UI:** każdy widok to `renderX()` budujące HTML. Zdarzenia delegowane na `document` w `app.js`
   (`click`/`input`/`change`) przez atrybuty `data-act` — nowe akcje dopisuj tam, bez osobnych listenerów.
 - **Adresy widoków:** `#/energy`, `#/week`, `#/month`, `#/settings`, `#/meds` (`NAV_HASH` w `app.js`).

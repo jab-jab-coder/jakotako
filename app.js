@@ -26,14 +26,6 @@ const DEFAULT_SETTINGS = {
   defaults: { mode: 'last', v: 5, e: 5 },   // wartości startowe suwaków na Dziś: 'last' | 'five' | 'custom'
 };
 
-// Wersje językowe — wybór wyłącznie w Ustawieniach (settings.lang), bez zgadywania z telefonu. Plan: docs/i18n.md.
-// Lista zawiera tylko języki z gotowymi tekstami; English (UK) i English (US) dojdą razem ze swoimi słownikami.
-// Brak pola albo nieznana wartość → 'pl'.
-const LANGS = [
-  { id: 'pl', label: 'Polski', html: 'pl', hint: 'tydzień od poniedziałku, 24 h' },
-];
-const langOf = () => LANGS.find(l => l.id === settings.lang) || LANGS[0];
-
 /* ---------- utils ---------- */
 const $ = (s, r = document) => r.querySelector(s);
 const pad2 = n => String(n).padStart(2, '0');
@@ -41,10 +33,10 @@ const dkey = d => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate
 const parseKey = k => { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d); };
 const startOfDay = d => new Date(d.getFullYear(), d.getMonth(), d.getDate());
 const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
-const startOfWeek = d => { const x = startOfDay(d); return addDays(x, -((x.getDay() + 6) % 7)); };
+const startOfWeek = d => { const x = startOfDay(d); return addDays(x, -((x.getDay() - LOCALE.weekStart + 7) % 7)); };   // pierwszy dzień wg regionu
 const startOfMonth = d => new Date(d.getFullYear(), d.getMonth(), 1);
 const daysInMonth = d => new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
-const fmt = (d, o) => d.toLocaleDateString('pl-PL', o);
+const fmt = fmtDate;   // data w wybranym języku (i18n/i18n.js)
 const hhmm = ts => { const d = new Date(ts); return `${pad2(d.getHours())}:${pad2(d.getMinutes())}`; };
 const minutesOf = t => { const [h, m] = t.split(':').map(Number); return h * 60 + m; };
 const nowMinutes = () => { const n = new Date(); return n.getHours() * 60 + n.getMinutes(); };
@@ -65,7 +57,7 @@ function nowTipToggle(btn) {
   btn.after(tip);
   nowTipTimer = setTimeout(() => tip.remove(), 4000);
 }
-const round1 = v => (v == null ? '–' : (Math.round(v * 10) / 10).toLocaleString('pl-PL'));
+const round1 = v => (v == null ? '–' : fmtNumber(v));
 const avg = arr => (arr.length ? arr.reduce((a, b) => a + b, 0) / arr.length : null);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
@@ -160,6 +152,7 @@ function toast(msg, html) {
 let entries = load(KEY_ENTRIES, {});
 let settings = { ...DEFAULT_SETTINGS, ...load(KEY_SETTINGS, {}) };
 settings.times = { ...DEFAULT_SETTINGS.times, ...(settings.times || {}) };
+setLocale(settings.lang);   // przed ui.week (początek tygodnia zależy od regionu)
 
 const getEntry = (k, s) => entries[k]?.[s] ?? null;
 function setEntry(k, s, v, e) {
@@ -836,7 +829,7 @@ function slotsCardHtml() {
     return m < f || m >= t;
   }).map(s => `<p class="warn">Godzina wpisu „${s.label.toLowerCase()}” (${settings.times[s.id]}) wypada poza okno tej pory.</p>`);
   return `
-    <div class="card" id="slots-card">
+    <div class="card" id="slots-card" data-sec="Pory dnia">
       <h3>Pory dnia</h3>
       ${dayBarSvg()}
       ${SLOTS.map(s => {
@@ -1018,7 +1011,7 @@ function renderSettings() {
       <button class="btn soft calm-btn" data-act="calm-toggle" aria-pressed="${settings.lowSensory ? 'true' : 'false'}">Tryb niskiej stymulacji</button>
     </div>
 
-    <div class="card tut-card" id="tut-card">
+    <div class="card tut-card" id="tut-card" data-sec="Samouczek">
       <h3>Samouczek</h3>
       <button class="btn soft tut-uni" data-act="tut-start" aria-label="Uruchom samouczek"><img src="icons/unicorn.svg" alt="" width="51" height="51"></button>
       <p class="note" style="text-align:center">Dotknij jednorożca, żeby przejść pierwsze kroki jeszcze raz.</p>
@@ -1033,12 +1026,12 @@ function renderSettings() {
     ${energySettingsHtml()}
 
     ${installPrompt ? `
-    <div class="card">
+    <div class="card" data-sec="Instalacja">
       <h3>Instalacja</h3>
       <button class="btn primary block" data-act="install">Zainstaluj na telefonie</button>
     </div>` : ''}
 
-    <div class="card">
+    <div class="card" data-sec="Dane">
       <h3>Dane</h3>
       <p class="note" style="margin:0 0 12px">Wszystko jest zapisane tylko na tym urządzeniu: ${total} ocen nastroju, ${ec.logs} operacji energii, ${ec.acts} czynności, ${ec.surveys} wyników badań${mc.meds ? `, leki: ${mc.meds} (wpisy: ${mc.logs})` : ''}. Rób czasem kopię zapasową.</p>
       <div class="stack">
@@ -1049,7 +1042,7 @@ function renderSettings() {
       <input type="file" id="import-file" accept="application/json,.json" hidden>
       <p class="note">Import dodaje dane z pliku do obecnych (nic nie usuwa). Przyjmuje też kopie z aplikacji Nastrój.</p>
     </div>
-    <div class="card">
+    <div class="card" data-sec="Przypomnienia">
       <h3>Przypomnienia</h3>
       <div class="row">
         <label for="notify">Powiadomienia<small>${notifSupported ? 'O ustalonych porach, gdy brakuje oceny' : 'Niedostępne w tej przeglądarce'}</small></label>
@@ -1061,7 +1054,7 @@ function renderSettings() {
       <p class="note">Android może wstrzymywać aplikacje webowe w tle, więc powiadomienia z aplikacji działają najlepiej, gdy jest zainstalowana i często używana. Najpewniejsze są przypomnienia w kalendarzu — plik .ics dodaje 3 codzienne alarmy z linkiem do aplikacji.</p>
     </div>
 
-    <div class="card about">
+    <div class="card about" data-sec="O aplikacji">
       <h3>O aplikacji</h3>
       <p>Witamy w aplikacji <b>»JakoTako«</b> napisanej przez Jacka, by wspierać swe samopoczucie i mierzyć energię.</p>
       <p>Jeżeli masz jakieś uwagi, napisz na <a href="mailto:jacekbrzeski9+jakotako@gmail.com">jacekbrzeski9+jakotako@gmail.com</a>.</p>
@@ -1072,33 +1065,42 @@ function renderSettings() {
   settingsCollapsible();
 }
 
+const langOptions = () => localesReady().map(id => `<option value="${id}" ${id === REGION ? 'selected' : ''}>${esc(LOCALES[id].label)}</option>`).join('');
 function langCardHtml() {
-  const cur = langOf();
   return `
-    <div class="card">
-      <h3>Język</h3>
+    <div class="card" data-sec="Język">
+      <h3>${tr('settings.lang.title')}</h3>
       <div class="row">
-        <label for="lang">Język i region<small>${esc(cur.hint)}</small></label>
-        <select id="lang" class="sel narrow">${LANGS.map(l => `<option value="${l.id}" ${l.id === cur.id ? 'selected' : ''}>${esc(l.label)}</option>`).join('')}</select>
+        <label for="lang">${tr('settings.lang.label')}<small>${esc(LOCALE.hint)}</small></label>
+        <select id="lang" class="sel narrow">${langOptions()}</select>
       </div>
     </div>`;
 }
 
 // Zmiana języka zapisuje tylko settings.lang. Nieznana wartość jest ignorowana.
 function setLang(id) {
-  const l = LANGS.find(x => x.id === id);
-  if (!l) return false;
-  settings.lang = l.id;
+  if (!localesReady().includes(id)) return false;
+  const wasCurrent = dkey(ui.week) === dkey(startOfWeek(today0()));
+  settings.lang = id;
   store(KEY_SETTINGS, settings);
-  document.documentElement.lang = l.html;
+  setLocale(id);
+  // oglądany tydzień zaczyna się od pierwszego dnia tygodnia w nowym regionie
+  ui.week = startOfWeek(wasCurrent ? today0() : ui.week);
+  ui.selWeek = null; mui.sel.week = null;
+  applyStatic();
   rerender();
+  syncState();   // teksty powiadomień dla sw.js
   return true;
 }
 
 // Każda karta Ustawień z nagłówkiem dostaje przycisk zwijania po prawej.
 // Stan zwinięcia zapamiętuje settings.collapsed. Samouczek się nie zapamiętuje:
 // przy każdym otwarciu Ustawień jest zwinięty, otwiera go tylko przycisk „Samouczek”.
+// Id sekcji = data-sec w szablonie: stały polski tytuł (takie wartości są już zapisane u użytkowników),
+// niezależny od języka i od tego, co widać w nagłówku.
 const SEC_TUT = 'Samouczek';
+const secTogLabel = (card, shut) => tr(shut ? 'common.sec.open' : 'common.sec.close',
+  { name: card.querySelector('h3').textContent.replace(/[^\p{L}\p{N} ]/gu, '').trim() });
 
 function secClosed(id) {
   return id === SEC_TUT ? true : (settings.collapsed || []).includes(id);
@@ -1110,7 +1112,7 @@ function secSet(card, shut) {
   const b = card.querySelector('.sec-tog');
   b.textContent = shut ? '⌄' : '⌃';
   b.setAttribute('aria-expanded', String(!shut));
-  b.setAttribute('aria-label', `${shut ? 'Rozwiń' : 'Zwiń'} sekcję ${id}`);
+  b.setAttribute('aria-label', secTogLabel(card, shut));
   if (id === SEC_TUT) { tutBtnSync(); return; }
   const list = (settings.collapsed || []).filter(x => x !== id);
   if (shut) list.push(id);
@@ -1140,7 +1142,7 @@ function settingsCollapsible() {
   document.querySelectorAll('#view-settings > .card').forEach(card => {
     const h = card.querySelector(':scope > h3');
     if (!h) return;
-    const id = h.textContent.replace(/[^\p{L}\p{N} ]/gu, '').trim();
+    const id = card.dataset.sec;
     const head = document.createElement('div');
     head.className = 'sec-head';
     h.replaceWith(head);
@@ -1148,13 +1150,12 @@ function settingsCollapsible() {
     h.dataset.act = 'sec-toggle';   // dotknięcie tytułu też zwija/rozwija (przycisk ⌃/⌄ zostaje dla klawiatury i czytników)
     head.insertAdjacentHTML('beforeend', `<button class="sec-tog" data-act="sec-toggle"></button>`);
     card.classList.add('sec');
-    card.dataset.sec = id;
     const shut = secClosed(id);
     card.classList.toggle('sec-closed', shut);
     const b = head.lastElementChild;
     b.textContent = shut ? '⌄' : '⌃';
     b.setAttribute('aria-expanded', String(!shut));
-    b.setAttribute('aria-label', `${shut ? 'Rozwiń' : 'Zwiń'} sekcję ${id}`);
+    b.setAttribute('aria-label', secTogLabel(card, shut));
   });
   tutBtnSync();
   secAllLabel();
@@ -1840,7 +1841,7 @@ if ('serviceWorker' in navigator) {
 }
 navigator.storage?.persist?.().catch(() => {});
 
-document.documentElement.lang = langOf().html;
+applyStatic();
 energyInit();
 medsInit();
 

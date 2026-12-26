@@ -1,0 +1,155 @@
+// Języki: słowniki, liczba mnoga, daty, godziny, przełączanie regionu, kolejność i komplet plików.
+import { test, describe } from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { boot, plain, ROOT, APP_FILES, dayKey, DEFAULT_NOW } from './harness.mjs';
+
+const src = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
+const S = 'jt.settings.v1';
+const dict = () => plain(boot().g('I18N'));
+const strings = v => (typeof v === 'string' ? [v] : Object.values(v).flatMap(strings));
+const params = v => [...new Set(strings(v).flatMap(s => [...s.matchAll(/\{(\w+)\}/g)].map(m => m[1])))].sort();
+/** telefon w danym regionie (także zanim język trafi na listę wyboru) */
+function phone(lang, storage = {}, opts = {}) {
+  const app = boot({ storage: { ...storage, [S]: { onboarded: true, ...(storage[S] || {}), lang } }, ...opts });
+  app.run(`LOCALES['${lang}'].ready = true; setLocale('${lang}')`);
+  return app;
+}
+
+describe('słowniki', () => {
+  test('klucz występuje w pliku słownika tylko raz', () => {
+    for (const f of ['i18n/pl.js', 'i18n/en.js', 'i18n/en-US.js']) {
+      const keys = [...src(f).matchAll(/^\s*'([\w.-]+)':/gm)].map(m => m[1]);
+      assert.deepEqual(keys.filter((k, i) => keys.indexOf(k) !== i), [], f);
+    }
+  });
+
+  test('angielski: te same parametry i ten sam rodzaj wartości co polski, bez obcych kluczy', () => {
+    const d = dict();
+    for (const [name, base] of [['en', 'pl'], ['en-US', 'en']]) for (const [k, v] of Object.entries(d[name])) {
+      assert.ok(k in d[base], `${name}: „${k}” nie istnieje w ${base}`);
+      assert.equal(typeof v, typeof d[base][k], `${name}: „${k}” — inny rodzaj wartości`);
+      assert.deepEqual(params(v), params(d.pl[k]), `${name}: „${k}” — inne parametry {…}`);
+    }
+  });
+
+  test('formy liczby mnogiej kompletne dla języka', () => {
+    const d = dict();
+    for (const [name, forms] of [['pl', ['few', 'many', 'one']], ['en', ['one', 'other']], ['en-US', ['one', 'other']]]) {
+      for (const [k, v] of Object.entries(d[name])) if (typeof v === 'object') assert.deepEqual(Object.keys(v).sort(), forms, `${name}: ${k}`);
+    }
+  });
+
+  test('język na liście wyboru ma komplet tekstów', () => {
+    const d = dict(), L = plain(boot().g('LOCALES'));
+    for (const l of Object.values(L).filter(x => x.ready)) {
+      assert.deepEqual(Object.keys(d.pl).filter(k => !(k in d[l.lang])), [], `${l.label}: brakujące klucze`);
+    }
+  });
+
+  test('każdy klucz użyty w kodzie istnieje, a każdy klucz słownika jest używany', () => {
+    const d = dict();
+    const code = [...APP_FILES.filter(f => !/^i18n\/(pl|en)/.test(f)), 'index.html'].map(src).join('\n');
+    const used = new Set([
+      ...[...code.matchAll(/['"]([a-z]+(?:\.[\w-]+)+)['"]/g)].map(m => m[1]),
+    ]);
+    // klucze składane: tr(`mood.${n}`) → przedrostek „mood.”
+    const prefixes = [...code.matchAll(/\btrn?\(`([\w.-]*)\$\{/g)].map(m => m[1]);
+    assert.ok(prefixes.every(p => p.includes('.')), 'klucz składany musi zaczynać się stałym przedrostkiem „obszar.”');
+    for (const m of code.matchAll(/\btrn?\('([^']+)'/g)) assert.ok(m[1] in d.pl, `kod używa nieistniejącego klucza „${m[1]}”`);
+    for (const m of src('index.html').matchAll(/data-i18n(?:-label)?="([\w.-]+)"/g)) assert.ok(m[1] in d.pl, `index.html używa nieistniejącego klucza „${m[1]}”`);
+    assert.deepEqual(Object.keys(d.pl).filter(k => !used.has(k) && !prefixes.some(p => k.startsWith(p))), [], 'nieużywane klucze');
+  });
+
+  test('brak klucza w angielskim → polski tekst i ostrzeżenie; nieznany klucz nie wywala aplikacji', () => {
+    const app = phone('en-GB');
+    const warned = [];
+    app.ctx.console = { ...console, warn: m => warned.push(m) };
+    app.run("I18N.pl['x.y'] = 'Cześć {name}'");
+    assert.equal(app.run("tr('x.y', { name: 'Ada' })"), 'Cześć Ada');
+    assert.equal(app.run("tr('nie.ma')"), 'nie.ma');
+    assert.equal(warned.length, 2);
+  });
+
+  test('en-US bierze własny tekst, a resztę z angielskiego', () => {
+    const app = phone('en-US');
+    app.run("I18N.pl['x.a'] = 'a'; I18N.en['x.a'] = 'colour'; I18N['en-US']['x.a'] = 'color'; I18N.pl['x.b'] = 'b'; I18N.en['x.b'] = 'same'");
+    assert.equal(app.run("tr('x.a') + ' ' + tr('x.b')"), 'color same');
+    app.run("LOCALES['en-GB'].ready = true; setLocale('en-GB')");
+    assert.equal(app.run("tr('x.a')"), 'colour');
+  });
+});
+
+describe('formaty', () => {
+  test('liczba mnoga: 0, 1, 2, 5, 12, 22 po polsku i angielsku', () => {
+    const app = phone('en-GB');
+    app.run("I18N.pl['x.n'] = { one: '{n} lek', few: '{n} leki', many: '{n} leków' }; I18N.en['x.n'] = { one: '{n} med', other: '{n} meds' }");
+    const all = () => plain(app.run("[0, 1, 2, 5, 12, 22].map(n => trn('x.n', n))"));
+    assert.deepEqual(all(), ['0 meds', '1 med', '2 meds', '5 meds', '12 meds', '22 meds']);
+    app.run("setLocale('pl')");
+    assert.deepEqual(all(), ['0 leków', '1 lek', '2 leki', '5 leków', '12 leków', '22 leki']);
+  });
+
+  test('godziny: 24 h po polsku i w UK, AM/PM w USA (północ, południe)', () => {
+    const t = ['00:00', '00:30', '09:00', '12:00', '14:30', '23:59'];
+    for (const l of ['pl', 'en-GB']) assert.deepEqual(plain(phone(l).call('Array.from', t.map(x => phone(l).call('fmtHM', x)))), t);
+    const us = phone('en-US');
+    assert.deepEqual(t.map(x => us.call('fmtHM', x)), ['12:00 AM', '12:30 AM', '9:00 AM', '12:00 PM', '2:30 PM', '11:59 PM']);
+    assert.deepEqual(t.map(x => us.call('fmtHMShort', x)), ['12a', '12:30a', '9a', '12p', '2:30p', '11:59p']);
+  });
+
+  test('daty i liczby wg regionu', () => {
+    const o = '{ day: "numeric", month: "long" }';
+    assert.equal(phone('pl').run(`fmt(new Date(), ${o}) + ' ' + round1(2.55)`), '23 października 2,6');
+    assert.equal(phone('en-GB').run(`fmt(new Date(), ${o}) + ' ' + round1(2.55)`), '23 October 2.6');
+    assert.equal(phone('en-US').run(`fmt(new Date(), ${o}) + ' ' + round1(2.55)`), 'October 23 2.6');
+  });
+});
+
+describe('przełączanie regionu', () => {
+  test('nieznany, niegotowy i brakujący region → polski', () => {
+    for (const lang of ['xx', undefined, null, 5, '__proto__']) assert.equal(boot({ storage: { [S]: { lang } } }).g('REGION'), 'pl');
+    const app = boot();
+    app.run("LOCALES['en-GB'].ready = false");
+    assert.equal(app.call('setLang', 'en-GB'), false);
+    assert.equal(app.g('REGION'), 'pl');
+  });
+
+  test('tydzień: poniedziałek w pl i en-GB, niedziela w en-US; bieżący zostaje bieżący, oglądany zostaje oglądany', () => {
+    const app = boot();
+    app.run("LOCALES['en-GB'].ready = LOCALES['en-US'].ready = true");
+    const wk = () => dayKey(app.g('ui.week'));
+    assert.equal(wk(), '2026-10-19');
+    app.call('setLang', 'en-US'); assert.equal(wk(), '2026-10-18');
+    app.call('setLang', 'en-GB'); assert.equal(wk(), '2026-10-19');
+    app.run('ui.week = addDays(ui.week, -7)');
+    app.call('setLang', 'en-US'); assert.equal(wk(), '2026-10-11');
+    // niedziela: w USA zaczyna nowy tydzień, w Polsce kończy bieżący
+    const sun = DEFAULT_NOW + 2 * 864e5;
+    assert.equal(dayKey(phone('en-US', {}, { now: sun }).run('startOfWeek(today0())')), '2026-10-25');
+    assert.equal(dayKey(phone('pl', {}, { now: sun }).run('startOfWeek(today0())')), '2026-10-19');
+  });
+
+  test('sekcje Ustawień: stałe id niezależne od języka, zgodne z zapisanymi dotąd', () => {
+    const IDS = ['Samouczek', 'Język', 'Pory dnia', 'Leki', 'Energia i Ankiety', 'Instalacja', 'Dane', 'Przypomnienia', 'O aplikacji'];
+    for (const l of ['pl', 'en-GB', 'en-US']) {
+      const app = phone(l);
+      app.dom({ '#view-settings': {} });
+      app.run('installPrompt = {}; renderSettings()');
+      const html = app.run("$('#view-settings').innerHTML");
+      assert.deepEqual([...html.matchAll(/data-sec="([^"]+)"/g)].map(m => m[1]), IDS, l);
+      assert.equal((html.match(/<h3>/g) || []).length, IDS.length, 'karta z nagłówkiem bez data-sec');
+    }
+  });
+});
+
+describe('pliki', () => {
+  test('kolejność skryptów w index.html = kolejność w testach, wszystkie w powłoce offline (sw.js)', () => {
+    const inHtml = [...src('index.html').matchAll(/<script src="([^"]+)" defer>/g)].map(m => m[1]);
+    assert.deepEqual(inHtml, APP_FILES);
+    const shell = [...src('sw.js').match(/const SHELL = \[([\s\S]*?)\]/)[1].matchAll(/'\.\/([^']*)'/g)].map(m => m[1]).filter(Boolean);
+    assert.deepEqual(APP_FILES.filter(f => !shell.includes(f)), [], 'brak w SHELL');
+    assert.deepEqual(shell.filter(f => !fs.existsSync(path.join(ROOT, f))), [], 'SHELL wskazuje nieistniejący plik');
+  });
+});

@@ -217,14 +217,14 @@ describe('ustawienia (jt.settings.v1)', () => {
 
   test('język: wybór zapisuje settings.lang, nieznana wartość nic nie zmienia, brak pola → polski', async () => {
     const app = boot();
-    assert.equal(app.call('langOf').id, 'pl');
+    assert.equal(app.g('REGION'), 'pl');
     assert.match(app.call('langCardHtml'), /<option value="pl" selected>Polski<\/option>/);
     await app.change({ id: 'lang', value: 'pl' });
     assert.equal(app.stored(K.settings).lang, 'pl');
     await app.change({ id: 'lang', value: 'xx' });
     assert.equal(app.stored(K.settings).lang, 'pl');
     const odd = boot({ storage: { [K.settings]: { lang: 'xx', onboarded: true } } });
-    assert.equal(odd.call('langOf').id, 'pl');
+    assert.equal(odd.g('REGION'), 'pl');
   });
 
   test('tryb niskiej stymulacji przełącza settings.lowSensory', async () => {
@@ -237,7 +237,7 @@ describe('ustawienia (jt.settings.v1)', () => {
 
   test('zwijanie sekcji zapisuje settings.collapsed (dodaje i usuwa)', async () => {
     const app = boot();
-    const box = { dataset: { sec: 'Przypomnienia' }, querySelector: () => ({ setAttribute() {} }) };
+    const box = { dataset: { sec: 'Przypomnienia' }, querySelector: () => ({ textContent: 'Tytuł', setAttribute() {} }) };
     const { makeEl } = await import('./harness.mjs');
     const el = makeEl(box);
     await app.click('sec-toggle', {}, { box: el });
@@ -248,7 +248,7 @@ describe('ustawienia (jt.settings.v1)', () => {
 
   test('„Zwiń wszystkie” zapisuje wszystkie sekcje poza Samouczkiem', async () => {
     const app = boot();
-    const sec = id => ({ dataset: { sec: id }, querySelector: () => ({ setAttribute() {} }) });
+    const sec = id => ({ dataset: { sec: id }, querySelector: () => ({ textContent: 'Tytuł', setAttribute() {} }) });
     app.domAll('#view-settings > .card.sec', [sec('Pory'), sec('Energia'), sec('Samouczek')]);
     await app.click('sec-all', { mode: 'close' });
     assert.deepEqual(app.stored(K.settings).collapsed, ['Pory', 'Energia']);
@@ -256,7 +256,7 @@ describe('ustawienia (jt.settings.v1)', () => {
 
   test('przycisk Samouczka nie dopisuje Samouczka do settings.collapsed', async () => {
     const app = boot();
-    app.dom({ '#tut-card': { dataset: { sec: 'Samouczek' }, querySelector: () => ({ setAttribute() {} }) } });
+    app.dom({ '#tut-card': { dataset: { sec: 'Samouczek' }, querySelector: () => ({ textContent: 'Tytuł', setAttribute() {} }) } });
     await app.click('tut-toggle');
     assert.deepEqual(app.stored(K.settings).collapsed ?? [], []);
   });

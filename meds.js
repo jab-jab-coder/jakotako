@@ -57,7 +57,7 @@ const medById = id => meds.find(m => m.id === id);
 const packById = id => medpacks.find(p => p.id === id);
 
 /* ---------- drobiazgi ---------- */
-const fmtNum = n => (Math.round(n * 100) / 100).toLocaleString('pl-PL');
+const fmtNum = n => fmtNumber(n, 2);
 const parseNum = v => { const t = String(v ?? '').replace(',', '.').trim(); if (!t) return null; const n = Number(t); return Number.isFinite(n) ? n : null; };
 const doseTxt = (m, d) => `${fmtNum(d)}${m.unit ? ` ${m.unit}` : ''}`;
 const timeTs = (k, s) => { const [h, mm] = s.split(':').map(Number); const d = parseKey(k); d.setHours(h, mm, 0, 0); return d.getTime(); };
@@ -107,7 +107,7 @@ const medIsAdhoc = m => { const v = medCurrent(m); return !!v && !v.off && !v.ti
 function medDoses(k) {
   const out = [];
   for (const m of meds) { const d = medDay(m, k); if (d) for (const s of d.times) out.push({ m, s }); }
-  return out.sort((a, b) => a.s.localeCompare(b.s) || a.m.name.localeCompare(b.m.name, 'pl'));
+  return out.sort((a, b) => a.s.localeCompare(b.s) || cmpText(a.m.name, b.m.name));
 }
 const medEntry = (k, mid, s) => (medlog[k] || []).find(x => x.m === mid && x.s === s) || null;
 const adhocEntries = (k, mid) => (medlog[k] || []).filter(x => x.m === mid && x.s == null).sort((a, b) => a.t - b.t);
@@ -638,7 +638,7 @@ function chartRows(keys, mode) {
       if (list.length) r.cells[k] = list.map(e => ({ st: 'adhoc', norm: 0, e, m, items: [] }));
     }
   }
-  return [...rows.values()].sort((a, b) => a.order.localeCompare(b.order) || a.label.localeCompare(b.label, 'pl'));
+  return [...rows.values()].sort((a, b) => a.order.localeCompare(b.order) || cmpText(a.label, b.label));
 }
 
 function markSvg(x, cy, c, color, A, r) {
@@ -823,7 +823,7 @@ function medsShareLine() {
 function medsSettingsHtml() {
   const n = meds.filter(m => !medEnded(m)).length;
   return `
-    <div class="card">
+    <div class="card" data-sec="Leki">
       <h3>💊 Leki</h3>
       <div class="row">
         <label for="medsModule">Moduł Leki<small>Karta na ekranie Dziś i wykresy w Tygodniu/Miesiącu</small></label>

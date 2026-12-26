@@ -13,7 +13,8 @@ import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const APP = ['app.js', 'energy.js', 'meds.js', 'tutorial.js', 'compliments.js'];
+const APP = ['app.js', 'energy.js', 'meds.js', 'tutorial.js', 'compliments.js',
+  'i18n/pl.js', 'i18n/en.js', 'i18n/en-US.js', 'i18n/i18n.js'];
 
 // Wywołania, które dotykają storage'u: helpery aplikacji i bezpośredni dostęp do localStorage
 const STORAGE_CALL = /\b(?:store|load|save[A-Z]\w*|saveRecs|energyWipe|medsWipe)\s*\(|localStorage\s*\.\s*(?:getItem|setItem|removeItem)/;

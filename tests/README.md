@@ -46,6 +46,7 @@ Opcjonalnie: Settings → Branches → reguła dla `main` → *Require status ch
 | `export-import.test.mjs` | kompletność eksportu, import kopii JSON (format 1 i 2, także z aplikacji Nastrój — pole `records` pomijane), round-trip (eksport → usunięcie → import = te same dane), brak duplikatów przy ponownym imporcie, walidacja każdej sekcji pliku, odrzucanie złych plików |
 | `frequency.test.mjs` | kolejność w karcie Energia: skróty i ranking wg liczby dotknięć z 30 dni (kilka dziennie liczy się osobno, wartość bez znaczenia), granice okien, remisy, limit 5 pozycji |
 | `contract.test.mjs` | strażnik zasad danych (opis niżej) |
+| `i18n.test.mjs` | słowniki (komplet, parametry, liczba mnoga, nieużywane klucze), daty/godziny/liczby w regionach, przełączanie regionu, stałe id sekcji Ustawień, kolejność skryptów i `SHELL` |
 | `i18n-snapshot.test.mjs` | strażnik polskiej wersji: teksty i HTML wszystkich scen identyczne z zapisem w `fixtures/snapshot-pl.json` |
 
 Liczbę testów i pokrytych operacji pokazuje każdy przebieg `node tests/pokrycie.mjs` (i podsumowanie w GitHub Actions).

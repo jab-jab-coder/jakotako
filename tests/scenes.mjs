@@ -316,7 +316,7 @@ export async function scenes(lang) {
       a.run('secAllLabel()');
       put(`ustawienia/wszystkie-${shut}`, a.run("document.querySelector('#view-settings .tut-all').textContent"));
       a.run(`{ const at = {}, b = { setAttribute: (k, v) => { at[k] = v; } };
-        const c = { dataset: { sec: 'Dane' }, classList: { toggle() {} }, querySelector: () => b };
+        const c = { dataset: { sec: 'Dane' }, classList: { toggle() {} }, querySelector: q => (q === 'h3' ? { textContent: '💊 Dane' } : b) };
         secSet(c, ${shut}); globalThis.__sec = at['aria-label']; }`);
       put(`ustawienia/sekcja-${shut}`, a.g('__sec'));
     }

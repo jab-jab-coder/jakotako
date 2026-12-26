@@ -188,7 +188,7 @@ function learned(id) {
 
 // Kolejność rankingów: liczba zapisów (każde dotknięcie, także kilka razy dziennie),
 // niezależnie od wartości; remis → większa suma, potem nazwa.
-const byCount = (a, b) => b.count - a.count || b.total - a.total || String(a.name).localeCompare(String(b.name), 'pl');
+const byCount = (a, b) => b.count - a.count || b.total - a.total || cmpText(a.name, b.name);
 
 function rankings(fromKey, toKey) {
   const m = valuesByAct(fromKey, toKey);
@@ -1217,7 +1217,7 @@ function energySettingsHtml() {
   const opt = (val, label, hint) => `
         <label class="def-opt"><input type="radio" name="defMode" value="${val}" ${d.mode === val ? 'checked' : ''}><span>${label}${hint ? `<small>${hint}</small>` : ''}</span></label>`;
   return `
-    <div class="card">
+    <div class="card" data-sec="Energia i Ankiety">
       <h3>Energia i Ankiety</h3>
       <div class="row">
         <label for="energyModule">Konto energii<small>Wpłaty, wypłaty i saldo dnia (energy accounting)</small></label>

@@ -13,7 +13,7 @@ process.env.TZ = 'Europe/Warsaw';   // daty dni (YYYY-MM-DD) liczone są w czasi
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
 // Kolejność jak w index.html (wspólny zakres globalny)
-export const APP_FILES = ['compliments.js', 'energy.js', 'meds.js', 'tutorial.js', 'app.js'];
+export const APP_FILES = ['i18n/pl.js', 'i18n/en.js', 'i18n/en-US.js', 'i18n/i18n.js', 'compliments.js', 'energy.js', 'meds.js', 'tutorial.js', 'app.js'];
 
 // Skrypty kompilowane raz na proces (szybciej, a raport pokrycia łączy przebiegi)
 const SCRIPTS = APP_FILES.map(f => {
